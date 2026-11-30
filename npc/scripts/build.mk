@@ -55,7 +55,7 @@ $(OBJ_DIR)/%.o: %.cpp $(FIXDEP)
 	@$(CXX) $(CFLAGS) $(CXXFLAGS) -c -o $@ $<
 	@$(call call_fixdep, $(@:.o=.d), $@)
 
-$(IMG): image
+$(DEFAULT_IMG): image
 image:
 	@$(MAKE) -C $(NPC_HOME)/resource/riscv32-bin
 
@@ -66,7 +66,7 @@ image:
 
 .PHONY: app clean image
 
-app: $(BINARY) $(IMG)
+app: $(BINARY)
 
 $(BINARY):: $(OBJS) $(ARCHIVES)
 	@echo + LD $@

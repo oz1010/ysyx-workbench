@@ -43,7 +43,7 @@ $(OBJ_DIR)/%.o: %.cc $(FIXDEP)
 	@$(CXX) $(CFLAGS) $(CXXFLAGS) -c -o $@ $<
 	$(call call_fixdep, $(@:.o=.d), $@)
 
-$(IMG): image
+$(DEFAULT_IMG): image
 image:
 	@$(MAKE) -C $(NEMU_HOME)/resource/riscv32-bin
 
@@ -54,7 +54,7 @@ image:
 
 .PHONY: app clean
 
-app: $(BINARY) $(IMG)
+app: $(BINARY)
 
 $(BINARY):: $(OBJS) $(ARCHIVES)
 	@echo + LD $@

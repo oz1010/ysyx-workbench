@@ -50,7 +50,8 @@ CFLAGS  += $(CFLAGS_BUILD) $(CFLAGS_TRACE) -D__GUEST_ISA__=$(GUEST_ISA)
 LDFLAGS += $(CFLAGS_BUILD)
 
 # Config run argument
-IMG ?= $(NEMU_HOME)/build/riscv32-bin/prog.bin
+DEFAULT_IMG = $(NEMU_HOME)/build/riscv32-bin/prog.bin
+IMG ?= $(DEFAULT_IMG)
 
 # Include rules for menuconfig
 include $(NEMU_HOME)/scripts/config.mk
