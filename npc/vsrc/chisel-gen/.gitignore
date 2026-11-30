@@ -17,3 +17,8 @@
 !src/**/*.v
 
 src/common/AutoConfig.scala
+
+# 生成的 Verilog 纳入版本控制，供无 Chisel 工具链的 CI 使用
+!build/
+!build/**/
+!build/**/*.v

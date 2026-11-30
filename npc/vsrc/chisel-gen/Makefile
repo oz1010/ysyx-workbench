@@ -4,7 +4,7 @@ export COURSIER_REPOSITORIES ?= https://repo1.maven.org/maven2
 # export CHISEL_FIRTOOL_PATH = /root/tools/firtool-1.158.0/bin
 GEN_OUT ?= build
 GEN_DIR_NAME ?= pipeline-manual
-GEN_MODE ?= normal
+# GEN_MODE ?= synthesis # normal
 GEN_TARGET = $(GEN_OUT)/$(GEN_DIR_NAME)
 TARGET_PIPELINE_DIR = $(NPC_HOME)/vsrc/core/pipeline-chisel
 
@@ -29,7 +29,15 @@ $(PIPELINES): %: $(GEN_OUT)/%
 # 改哪个目录就只重编哪个目录（wildcard 在二次展开时按目标收集依赖）
 .SECONDEXPANSION:
 $(GEN_OUT)/%: $$(wildcard src/$$*/*.scala src/$$*/*.v src/$$*/*.sv) $(COMMON_SRCS) $(GEN_SRCS)
-	@$(MILL) -i chisel.runMain Generate $(GEN_OUT) $* $(GEN_MODE)
+	@command -v "$(MILL)" >/dev/null 2>&1 || { \
+		echo "Error: 未找到 Chisel 构建工具 '$(MILL)'，请安装 Mill 或检查 PATH。" >&2; \
+		exit 1; \
+	}
+	@command -v java >/dev/null 2>&1 || { \
+		echo "Error: 未找到 Java 运行环境，请安装 Java 或检查 PATH。" >&2; \
+		exit 1; \
+	}
+	@$(MILL) -i chisel.runMain Generate $(GEN_OUT) $* synthesis
 # 目标是目录：重写其中 .v 不会更新目录 mtime，显式 touch 使其新于源文件，避免下次重复重建
 	@touch "$@"
 
@@ -46,4 +54,4 @@ $(GEN_OUT)/%: $$(wildcard src/$$*/*.scala src/$$*/*.v src/$$*/*.sv) $(COMMON_SRC
 # 	@echo "[\033[32mDONE\033[0m] Copy to $(TARGET_PIPELINE_DIR)"
 
 clean:
-	@rm -rf build build-sta $(GEN_OUT)
+	@rm -rf build $(GEN_OUT)

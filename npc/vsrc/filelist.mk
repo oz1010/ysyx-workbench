@@ -22,7 +22,7 @@ THREADS ?= $(shell nproc)
 
 # Chisel gen directory
 CHISEL_GEN_DIR_NAME = $(patsubst "%",%,$(CONFIG_CHISEL_DIR_NAME))
-CHISEL_GEN_OUT = build-sta
+CHISEL_GEN_OUT = build
 CHISEL_GEN_MODE = synthesis
 CHISEL_BUILD = ./vsrc/chisel-gen/$(CHISEL_GEN_OUT)/$(CHISEL_GEN_DIR_NAME)
 CHISEL_VERILOG_FILES-$(CONFIG_ISA_RISCV_PIPELINE_CHISEL) = $(addprefix $(CHISEL_BUILD)/, \
