@@ -159,7 +159,7 @@ VERILATOR_CFLAGS += $(INCLUDES)
 ifeq ($(CONFIG_ISA_RISCV_PIPELINE_CHISEL), y)
 CHISEL_DEPENDS = $(CHISEL_BUILD)
 compile_chisel: $(CHISEL_BUILD)
-$(CHISEL_BUILD): $(NPC_HOME)/vsrc/chisel-gen/src/common/AutoConfig.scala FORCE
+$(CHISEL_BUILD): FORCE
 	@echo "\033[42m--- Compile Chisel in $(CHISEL_GEN_DIR_NAME) ---\033[0m"
 	@$(MAKE) verilog \
 		GEN_DIR_NAME=$(CHISEL_GEN_DIR_NAME) \

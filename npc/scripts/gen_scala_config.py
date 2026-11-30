@@ -1055,7 +1055,8 @@ def convert(kconfig_path, header_path, output_path, package, silent):
         output_path = root / output_path
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(scala_source, encoding="utf-8")
+    if not output_path.exists() or output_path.read_text(encoding="utf-8") != scala_source:
+        output_path.write_text(scala_source, encoding="utf-8")
 
     if not silent:
         print(f"Project root: {root}")
