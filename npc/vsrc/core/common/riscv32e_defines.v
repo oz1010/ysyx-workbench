@@ -530,6 +530,7 @@ function automatic [31:0] func_test_intf;
 `ifdef FORMAL_VERIFY
     func_test_intf = 0;
 `elsif IN_YOSYS_STA
+    func_test_intf = 0;
 `else
     func_test_intf = dpi_test_intf(write, addr, len, data);
 `endif
