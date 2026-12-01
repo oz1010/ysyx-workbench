@@ -161,11 +161,12 @@ CHISEL_DEPENDS = $(CHISEL_BUILD)
 compile_chisel: $(CHISEL_BUILD)
 $(CHISEL_BUILD): FORCE
 	@echo "\033[42m--- Compile Chisel in $(CHISEL_GEN_DIR_NAME) ---\033[0m"
-	@$(MAKE) verilog \
-		GEN_DIR_NAME=$(CHISEL_GEN_DIR_NAME) \
-		GEN_OUT=$(CHISEL_GEN_OUT) \
-		GEN_MODE=$(CHISEL_GEN_MODE) \
-		-C vsrc/chisel-gen
+	@echo "\033[42m--- Compile Chisel by 'make verilog' ---\033[0m"
+# 	@$(MAKE) verilog \
+# 		GEN_DIR_NAME=$(CHISEL_GEN_DIR_NAME) \
+# 		GEN_OUT=$(CHISEL_GEN_OUT) \
+# 		GEN_MODE=$(CHISEL_GEN_MODE) \
+# 		-C vsrc/chisel-gen
 $(CHISEL_VERILOG_FILES-y) $(addprefix $(WORK_DIR)/,$(CHISEL_VERILOG_FILES-y)): $(CHISEL_BUILD)
 	@:
 else
