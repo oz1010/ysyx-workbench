@@ -1,0 +1,55 @@
+From 0bac8fd1a0e880ea955b1dd76c8218a9dd9660ed Mon Sep 17 00:00:00 2001
+From: oz1010 <uu90909@gmail.com>
+Date: Tue, 1 Dec 2026 14:29:39 +0800
+Subject: [PATCH 5/5] feat: using static STUID in CPU.scala
+
+---
+ Makefile      | 2 --
+ src/CPU.scala | 4 ++--
+ 2 files changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index ee909f9..c30262e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,6 @@
+ V_FILE_GEN   = build/ysyxSoCTop.sv
+ V_FILE_FINAL = build/ysyxSoCFull.v
+ SCALA_FILES = $(shell find src/ -name "*.scala")
+-STUID ?= ysyx_23060295
+ 
+ # Firtool version
+ FIRTOOL_VERSION = 1.105.0
+@@ -14,7 +13,6 @@ $(V_FILE_FINAL): $(SCALA_FILES)
+ 	CHISEL_FIRTOOL_PATH=$(FIRTOOL_PATCH_DIR)/firtool-$(FIRTOOL_VERSION)/bin \
+ 	mill -i ysyxsoc.runMain ysyx.Elaborate --target-dir $(@D)
+ 	mv $(V_FILE_GEN) $@
+-	sed -i -e 's/ysyx_00000000/$(STUID)/g' $@
+ 	sed -i -e 's/_\(aw\|ar\|w\|r\|b\)_\(\|bits_\)/_\1/g' $@
+ 	sed -i '/firrtl_black_box_resource_files.f/, $$d' $@
+ 
+diff --git a/src/CPU.scala b/src/CPU.scala
+index 7559195..b7d46c8 100644
+--- a/src/CPU.scala
++++ b/src/CPU.scala
+@@ -13,7 +13,7 @@ object CPUAXI4BundleParameters {
+   def apply() = AXI4BundleParameters(addrBits = 32, dataBits = 32, idBits = ChipLinkParam.idBits)
+ }
+ 
+-class ysyx_00000000 extends BlackBox {
++class ysyx_23060295 extends BlackBox {
+   val io = IO(new Bundle {
+     val clock = Input(Clock())
+     val reset = Input(Reset())
+@@ -35,7 +35,7 @@ class CPU(idBits: Int)(implicit p: Parameters) extends LazyModule {
+     val interrupt = IO(Input(Bool()))
+     val slave = IO(Flipped(AXI4Bundle(CPUAXI4BundleParameters())))
+ 
+-    val cpu = Module(new ysyx_00000000)
++    val cpu = Module(new ysyx_23060295)
+     cpu.io.clock := clock
+     cpu.io.reset := reset
+     cpu.io.io_interrupt := interrupt
+-- 
+2.34.1
+

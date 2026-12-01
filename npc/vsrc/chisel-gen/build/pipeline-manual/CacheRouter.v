@@ -237,8 +237,7 @@ module CacheRouter(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen
     .io_master_rready  (_icache_io_master_rready),
     .io_master_rdata   (_arbiter_io_clients_0_rdata),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:17:23
     .io_master_rresp   (_arbiter_io_clients_0_rresp),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:17:23
-    .io_flush          (io_if_flush),
-    .io_cacheStat      (io_if_rsp_cacheStat)
+    .io_flush          (io_if_flush)
   );	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:18:23
   BaseCache_1 dcache (	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:29:23
     .clock             (clock),
@@ -272,6 +271,7 @@ module CacheRouter(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen
     .io_master_bready  (_dcache_io_master_bready),
     .io_master_bresp   (_arbiter_io_clients_1_bresp)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:17:23
   );	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:29:23
+  assign io_if_rsp_cacheStat = 2'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:9:7, :17:23, :18:23, :29:23
   assign io_mem_rsp_cacheStat = 2'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:9:7, :17:23, :18:23, :29:23
   assign io_master_arid = 4'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:9:7, :17:23, :18:23, :29:23
   assign io_master_arlen = 8'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/CacheRouter.scala:9:7, :17:23, :18:23, :29:23

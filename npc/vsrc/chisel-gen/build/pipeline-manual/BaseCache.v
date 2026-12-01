@@ -62,43 +62,22 @@ module BaseCache(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/s
   output        io_master_rready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:43:14
   input  [31:0] io_master_rdata,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:43:14
   input  [1:0]  io_master_rresp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:43:14
-  input         io_flush,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:43:14
-  output [1:0]  io_cacheStat	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:43:14
+  input         io_flush	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:43:14
 );
 
-  wire        refillLast;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:130:32
-  wire [31:0] refillAddr;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:129:30
-  reg         filling;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:97:30
-  wire        _cache_read_en;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:96:29
-  wire [31:0] _cache_read_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:96:29
   reg  [2:0]  state;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:57:85
   reg  [31:0] addr;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:58:85
   reg  [3:0]  op;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:59:85
   reg  [31:0] rspData;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:61:85
   reg         rspError;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:62:85
-  reg  [1:0]  rspCacheStat;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:63:85
   reg         flushPending;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:64:85
   wire        _GEN = |state;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:57:85, :68:20
   wire        io_cpu_req_ready_0 = ~_GEN & ~reset & ~io_flush & ~flushPending;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:64:85, :68:20, :82:{29,38,41,55,58,68,71}
   wire        io_cpu_rsp_valid_0 = state == 3'h6;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:57:85, :83:29
   wire        io_master_arvalid_0 = state == 3'h2;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:57:85, :88:30
   wire        io_master_rready_0 = state == 3'h3;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:57:85, :93:30
-  reg  [2:0]  fillOffset;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:98:30
-  reg         refillError;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:99:30
-  wire        _cache_write_en_T = io_master_rvalid & io_master_rready_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:93:30, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
-  wire [2:0]  _GEN_0 = {refillError, io_master_rresp};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:99:30, :118:{33,52}
-  assign refillAddr = {addr[31:3], fillOffset};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:58:85, :98:30, :101:15, :129:30
-  assign refillLast = fillOffset == 3'h4;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :98:30, :130:32
-  wire        cacheable =
-    (|(addr[31:29])) & addr - 32'h20000000 < 32'h1000 | addr > 32'h2FFFFFFF & addr
-    - 32'h30000000 < 32'h1000000 | addr[31] & addr - 32'h80000000 < 32'h400000
-    | addr > 32'h9FFFFFFF & addr + 32'h60000000 < 32'h4000000;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:58:85, :107:{12,20,29,37}, :110:52, :111:56, :112:56
-  wire        hit = cacheable & _cache_read_en;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:96:29, :110:52, :111:56, :112:56, :126:31
-  wire        _GEN_1 = state == 3'h1;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85, :133:16
-  wire        _GEN_2 = _GEN_1 & ~(op[3]);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:59:85, :133:{16,27,30,33}
-  wire        _GEN_3 = _GEN_2 & cacheable & ~hit;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:110:52, :111:56, :112:56, :126:31, :133:27, :136:{37,50,53}
-  wire        _GEN_4 = filling & _cache_write_en_T;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:97:30, :141:18, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
-  wire        _GEN_5 = io_cpu_req_valid & io_cpu_req_ready_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:82:{38,55,68}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
+  wire        _GEN_0 = io_cpu_req_valid & io_cpu_req_ready_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:82:{38,55,68}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
+  wire        _GEN_1 = io_master_rready_0 & io_master_rvalid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:93:30, :187:27, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
   always @(posedge clock) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7
     if (reset) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7
       state <= 3'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85
@@ -106,48 +85,29 @@ module BaseCache(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/s
       op <= 4'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:59:85
       rspData <= 32'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:61:85
       rspError <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:62:85
-      rspCacheStat <= 2'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :63:85
-      flushPending <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:64:85
-      filling <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:97:30
-      fillOffset <= 3'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :98:30
-      refillError <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:99:30
+      flushPending <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:62:85, :64:85
     end
     else begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7
       if (io_cpu_rsp_valid_0 & io_cpu_rsp_ready)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:83:29, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:404:28
         state <= 3'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85
-      else if (_cache_write_en_T)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
-        state <= {~filling | refillLast, 2'h2};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85, :97:30, :130:32, :188:10, :193:{17,26}
+      else if (_GEN_1)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:187:27, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
+        state <= 3'h6;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:57:85
       else if (io_master_arvalid_0 & io_master_arready)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:88:30, :184:27, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:327:30
         state <= 3'h3;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:57:85, :93:30
-      else if (_GEN_1)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:133:16
-        state <= {op[3] | hit, 2'h2};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85, :59:85, :126:31, :133:33, :170:17, :174:15, :176:21, :178:15, :180:13
-      else if (_GEN_5)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
-        state <= io_cpu_req_op[3] ? 3'h6 : 3'h1;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85, :83:29, :165:{19,33}
-      if (_GEN_5) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
+      else if (state == 3'h1)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85, :169:14
+        state <= {op[3], 2'h2};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85, :59:85, :170:{12,17}, :174:15, :176:21
+      else if (_GEN_0)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
+        state <= io_cpu_req_op[3] ? 3'h6 : 3'h1;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :57:85, :165:{19,33}
+      if (_GEN_0) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
         addr <= io_cpu_req_addr;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:58:85
         op <= io_cpu_req_op;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:59:85
-        rspCacheStat <= 2'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :63:85
       end
-      else if (_GEN_2)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:133:27
-        rspCacheStat <= hit ? 2'h1 : {cacheable, 1'h0};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :63:85, :110:52, :111:56, :112:56, :126:31, :134:{26,50}
-      if (_cache_write_en_T & (~filling | fillOffset == {addr[2], 2'h0}))	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :58:85, :97:30, :98:30, :131:{32,39,44}, :169:26, :187:47, :188:{10,18,35}, :189:15, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
+      if (_GEN_1)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:187:27, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
         rspData <= io_master_rdata;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:61:85
-      else if (~_GEN_1 | op[3] | ~hit) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:59:85, :126:31, :133:{16,33}, :155:25, :169:26, :170:17, :176:21
-        if (_GEN_5)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
-          rspData <= 32'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:61:85
-      end
-      else	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:155:25, :169:26, :170:17, :176:21
-        rspData <= _cache_read_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:61:85, :96:29
-      rspError <= _cache_write_en_T ? (|{rspError, io_master_rresp}) : ~_GEN_5 & rspError;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:62:85, :118:52, :155:25, :160:18, :187:47, :191:{14,26}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29, :386:26
+      else if (_GEN_0)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
+        rspData <= 32'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:61:85
+      rspError <= _GEN_1 ? (|{rspError, io_master_rresp}) : ~_GEN_0 & rspError;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:62:85, :155:25, :160:18, :187:{27,47}, :191:{14,26,45}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29, :386:26
       flushPending <= io_flush | _GEN & flushPending;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:64:85, :66:18, :67:18, :68:{20,30}, :69:18
-      filling <= ~(_GEN_4 & refillLast) & (_GEN_3 | filling);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:97:30, :130:32, :136:{37,50,59}, :137:19, :141:{18,38}, :143:24, :144:17
-      if (~_GEN_4 | refillLast) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:130:32, :136:59, :141:{18,38}, :143:24
-        if (_GEN_3)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:136:{37,50}
-          fillOffset <= 3'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :98:30
-      end
-      else	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:136:59, :141:38, :143:24
-        fillOffset <= fillOffset - 3'h4;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:98:30, :146:34
-      refillError <= _GEN_4 ? (|_GEN_0) : ~_GEN_3 & refillError;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:99:30, :118:{33,52}, :136:{37,50,59}, :139:19, :141:{18,38}, :142:{19,34}
     end
   end // always @(posedge)
   `ifdef ENABLE_INITIAL_REG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7
@@ -168,45 +128,21 @@ module BaseCache(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/s
         op = _RANDOM[2'h1][6:3];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :58:85, :59:85
         rspData = {_RANDOM[2'h2][31:7], _RANDOM[2'h3][6:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85
         rspError = _RANDOM[2'h3][7];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85, :62:85
-        rspCacheStat = _RANDOM[2'h3][9:8];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85, :63:85
         flushPending = _RANDOM[2'h3][10];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85, :64:85
-        filling = _RANDOM[2'h3][11];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85, :97:30
-        fillOffset = _RANDOM[2'h3][14:12];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85, :98:30
-        refillError = _RANDOM[2'h3][15];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85, :99:30
       `endif // RANDOMIZE_REG_INIT
     end // initial
     `ifdef FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7
       `FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7
     `endif // FIRRTL_AFTER_INITIAL
   `endif // ENABLE_INITIAL_REG_
-  cache #(
-    .ADDR_WIDTH(32),
-    .DATA_WIDTH(32),
-    .M(3),
-    .N(2),
-    .W(2)
-  ) cache (	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:96:29
-    .clock      (clock),
-    .reset
-      (reset | io_flush | flushPending | filling & _cache_write_en_T & refillLast
-       & (|_GEN_0)),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:64:85, :97:30, :103:{31,50}, :117:{41,53,69}, :118:{17,33,52}, :130:32, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
-    .addr       ({addr[31:2], 2'h0}),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :58:85, :120:{31,36}
-    .update_en  (filling),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:97:30
-    .reset_en   (1'h0),
-    .write_en   (filling & _cache_write_en_T),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:97:30, :123:36, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:329:29
-    .write_data (io_master_rdata),
-    .read_en    (_cache_read_en),
-    .read_data  (_cache_read_data)
-  );	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:96:29
   assign io_cpu_req_ready = io_cpu_req_ready_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :82:{38,55,68}
   assign io_cpu_rsp_valid = io_cpu_rsp_valid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :83:29
   assign io_cpu_rsp_data = rspData;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :61:85
   assign io_cpu_rsp_error = rspError;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :62:85
   assign io_master_arvalid = io_master_arvalid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :88:30
-  assign io_master_araddr = filling ? refillAddr : addr;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :58:85, :90:27, :97:30, :129:30
-  assign io_master_arsize = filling ? 3'h2 : {1'h0, op[1:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :59:85, :91:{27,44,57}, :97:30
+  assign io_master_araddr = addr;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :58:85
+  assign io_master_arsize = {1'h0, op[1:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :59:85, :62:85, :91:{44,57}
   assign io_master_rready = io_master_rready_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :93:30
-  assign io_cacheStat = rspCacheStat;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7, :63:85
 endmodule
 
 module BaseCache_1(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/BaseCache.scala:36:7

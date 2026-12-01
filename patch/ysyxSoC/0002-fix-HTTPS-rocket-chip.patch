@@ -1,7 +1,7 @@
-From eff187cb26ba9c1235e2da5b3eb3e71e12729667 Mon Sep 17 00:00:00 2001
+From 9aca7ef660d357d22f78c7b5f0635f13a9831c19 Mon Sep 17 00:00:00 2001
 From: oz1010 <uu90909@gmail.com>
 Date: Mon, 23 Nov 2026 20:39:31 +0800
-Subject: [PATCH 2/2] =?UTF-8?q?fix:=20=E4=BD=BF=E7=94=A8HTTPS=E5=85=8B?=
+Subject: [PATCH 2/5] =?UTF-8?q?fix:=20=E4=BD=BF=E7=94=A8HTTPS=E5=85=8B?=
  =?UTF-8?q?=E9=9A=86rocket-chip?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
