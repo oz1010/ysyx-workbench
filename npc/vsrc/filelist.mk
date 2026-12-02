@@ -110,7 +110,7 @@ VSRCS-y		+= $(foreach d, $(VDIRS-y), \
 					$(wildcard $(d)/*.sv) \
 				)
 VSRCS-y     += $(shell find -L ./vsrc -name *.cpp)
-VSRCS       := $(abspath $(VSRCS-y))
+VSRCS       = $(abspath $(VSRCS-y))
 INC_PATH    += $(VGEN_DIR)
 INC_PATH    += $(VDIRS-y)
 INC_PATH    += $(CHISEL_BUILD)
