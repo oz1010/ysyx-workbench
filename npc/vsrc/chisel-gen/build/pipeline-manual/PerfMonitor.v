@@ -52,8 +52,6 @@ module PerfMonitor(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen
   input        io_ifOut_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
                io_ifOut_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
   input [31:0] io_ifOut_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
-  input        io_ifOut_bits_predTaken,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
-  input [31:0] io_ifOut_bits_predTarget,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
   input        io_idOut_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
                io_idOut_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
   input [31:0] io_idOut_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:100:14
@@ -142,8 +140,7 @@ module PerfMonitor(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen
     .out_ex_pc        (io_exOut_bits_pc),
     .out_ls_pc        (io_lsOut_bits_pc),
     .out_wb_pc        (io_wbOut_bits_pc),
-    .predict_pc
-      (io_ifOut_bits_predTaken ? io_ifOut_bits_predTarget : io_ifOut_bits_pc + 32'h4),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:138:35, :141:22
+    .predict_pc       (io_ifOut_bits_pc + 32'h4),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:141:22
     .inst_code        ({1'h0, io_idOut_bits_ctrl_code}),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:99:7, :143:35
     .wb_write_done    (io_wbOut_valid),
     .wb_gpr_wen       (io_gprWrite_wen),
@@ -157,7 +154,7 @@ module PerfMonitor(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen
       (io_lsOut_valid
        & (io_lsOut_bits_ctrl_code[9] & io_lsOut_bits_ctrl_code[11]
           | io_lsOut_bits_ctrl_code[9] & ~(io_lsOut_bits_ctrl_code[11]))
-       & ~io_lsOut_bits_expt_en),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:441:33, :442:{33,36}, :447:31, :448:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:158:47, :159:{32,63}, :160:5
+       & ~io_lsOut_bits_expt_en),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:449:33, :450:{33,36}, :455:31, :456:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:158:47, :159:{32,63}, :160:5
     .ls_mem_addr      (io_lsOut_bits_aluResult),
     .core_flush_type  (perfMonitor_core_flush_type_REG),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:164:41
     .core_stage_flush (perfMonitor_core_stage_flush_REG),	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/VerilogLinker.scala:168:42

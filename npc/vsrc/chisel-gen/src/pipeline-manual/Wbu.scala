@@ -35,23 +35,24 @@ class Wbu() extends Module {
       WbOp.ALU  -> in.aluResult,
       WbOp.LOAD -> in.loadData,
       WbOp.CSR  -> in.csrRdata,
-      WbOp.PC_4 -> (in.pc + 4.U)
+      WbOp.PC_4 -> in.aluResult
     )
   )
-  val csrData = MuxLookup(in.ctrl.csrOp, in.csrWdata)(
+  val csrData = MuxLookup(in.ctrl.csrOp, in.aluResult)(
     Seq(
-      CsrOp.RW -> in.csrWdata,
-      CsrOp.RS -> (in.csrRdata | in.csrWdata),
-      CsrOp.RC -> (in.csrRdata & ~in.csrWdata)
+      CsrOp.RW -> in.aluResult,
+      CsrOp.RS -> (in.csrRdata | in.aluResult),
+      CsrOp.RC -> (in.csrRdata & ~in.aluResult)
     )
   )
 
+  val csrAddr = in.loadData(CSR_ADDR_W - 1, 0)
   val csrWriteData = MuxCase(
     csrData,
     Seq(
-      (in.csrAddr === CSRAddr.MSTATUS) -> CsrStatus.normalize(csrData),
-      (in.csrAddr === CSRAddr.MEPC)    -> Cat(csrData(31, 2), 0.U(2.W)),
-      (in.csrAddr === CSRAddr.MTVEC)   ->
+      (csrAddr === CSRAddr.MSTATUS) -> CsrStatus.normalize(csrData),
+      (csrAddr === CSRAddr.MEPC)    -> Cat(csrData(31, 2), 0.U(2.W)),
+      (csrAddr === CSRAddr.MTVEC)   ->
         Cat(csrData(31, 2), 0.U(1.W), csrData(1, 0) === 1.U)
     )
   )
@@ -60,9 +61,9 @@ class Wbu() extends Module {
   val exptEn       = v && in.expt.en
   val csrWen       = in.ctrl.isCsrOp && !exptEn
   val status       =
-    Mux(csrWen && in.csrAddr === CSRAddr.MSTATUS, csrWriteData, io.csrStatus)
+    Mux(csrWen && csrAddr === CSRAddr.MSTATUS, csrWriteData, io.csrStatus)
   val mtvec        =
-    Mux(csrWen && in.csrAddr === CSRAddr.MTVEC, csrWriteData, io.csrMtvec)
+    Mux(csrWen && csrAddr === CSRAddr.MTVEC, csrWriteData, io.csrMtvec)
   val mret         = v && in.ctrl.isMret && !exptEn
   val intTake      = v && io.interrupt && status(3) && !exptEn && !mret
   val trap         = exptEn || intTake
@@ -71,23 +72,27 @@ class Wbu() extends Module {
   // MODE=1 时仅中断使用向量；不支持的 MODE 按 Direct 处理。
   val trapTarget   = trapBase + Mux(intTake && mtvec(1, 0) === 1.U, 44.U, 0.U)
   val returnTarget = Cat(io.csrMepc(31, 2), 0.U(2.W))
+  val sequentialPc = in.pc + 4.U
+  val archDnpc     = Mux(in.ctrl.isBrOp || in.ctrl.isJpOp, in.csrRdata, sequentialPc)
   // 提交轨迹和重定向共用最终架构下一 PC，不各自重算陷阱目标。
   // EBREAK 按 NPC 约定结束仿真，与单周期核一样给出顺序下一 PC。
   val nextPc       = Mux(
     exptEn && in.ctrl.isEbreak,
-    in.pc + 4.U,
-    Mux(trap, trapTarget, Mux(mret, returnTarget, in.dnpc))
+    sequentialPc,
+    Mux(trap, trapTarget, Mux(mret, returnTarget, archDnpc))
   )
-  val redirectFire = commit && (trap || mret || fenceI)
-  val redirect     = RegInit(0.U.asTypeOf(new Redirect()))
-  redirect.valid := redirectFire
+  val redirectFire   = commit && (trap || mret || fenceI)
+  val redirectValid  = RegInit(false.B)
+  val redirectTarget = Reg(UInt(CONFIG_ADDR_WIDTH.W))
+  redirectValid := redirectFire
   when(redirectFire) {
-    redirect.target := nextPc
+    redirectTarget := nextPc
   }
   val fenceFlush = RegInit(false.B)
   fenceFlush := redirectFire && fenceI
-  io.redirect  := redirect
-  io.fenceI    := fenceFlush
+  io.redirect.valid  := redirectValid
+  io.redirect.target := redirectTarget
+  io.fenceI          := fenceFlush
   io.blockMem  := redirectFire
 
   io.csrTrap.en     := commit && trap
@@ -96,14 +101,14 @@ class Wbu() extends Module {
     in.expt.cause,
     INT_CAUSE.U(CONFIG_ADDR_WIDTH.W)
   )
-  io.csrTrap.epc    := Mux(exptEn, in.pc, in.dnpc)
+  io.csrTrap.epc := Mux(exptEn, in.pc, archDnpc)
   // NPC 约定：a0 作为返回值写入 mtval
-  io.csrTrap.tval   := Mux(exptEn && in.ctrl.isEbreak, io.gprA0, in.expt.tval)
+  io.csrTrap.tval   := Mux(exptEn && in.ctrl.isEbreak, io.gprA0, in.csrRdata)
   io.csrTrap.status := CsrStatus.enter(status)
 
   // 普通写先完成，再进入中断。MRET 复用公开 CSR 写口镜像 mstatus 更新。
   io.csrWrite.wen   := commit && !exptEn && (in.ctrl.isCsrOp || mret)
-  io.csrWrite.waddr := Mux(mret, CSRAddr.MSTATUS, in.csrAddr)
+  io.csrWrite.waddr := Mux(mret, CSRAddr.MSTATUS, csrAddr)
   io.csrWrite.wdata := Mux(mret, CsrStatus.leave(io.csrStatus), csrWriteData)
   io.gprWrite.wen   := commit && !exptEn && in.ctrl.isRdWen && in.rdAddr =/= 0.U
   io.gprWrite.waddr := in.rdAddr

@@ -49,20 +49,13 @@ module Wbu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pip
   output        io_in_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
   input         io_in_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
   input  [31:0] io_in_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-                io_in_bits_dnpc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
                 io_in_bits_aluResult,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
                 io_in_bits_loadData,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
   input  [3:0]  io_in_bits_rdAddr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
   input  [14:0] io_in_bits_ctrl_code,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-  input  [1:0]  io_in_bits_ctrl_wbOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-                io_in_bits_ctrl_csrOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-                io_in_bits_ctrl_sysOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-  input  [11:0] io_in_bits_csrAddr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-  input  [31:0] io_in_bits_csrWdata,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-                io_in_bits_csrRdata,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
+  input  [31:0] io_in_bits_csrRdata,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
   input         io_in_bits_expt_en,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-  input  [31:0] io_in_bits_expt_cause,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
-                io_in_bits_expt_tval,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
+  input  [3:0]  io_in_bits_expt_cause,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
   output        io_out_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
   output [31:0] io_out_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
                 io_out_bits_dnpc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:13:14
@@ -89,10 +82,11 @@ module Wbu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pip
 );
 
   wire        v = io_in_valid & ~reset;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:{28,31}
-  wire [31:0] _nextPc_T_5 = io_in_bits_pc + 32'h4;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:38:27
   reg  [31:0] casez_tmp;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54
   always_comb begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54
-    casez (io_in_bits_ctrl_wbOp)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54
+    casez (io_in_bits_ctrl_code[9] & io_in_bits_ctrl_code[11]
+             ? 2'h1
+             : io_in_bits_ctrl_code[10] ? 2'h2 : {2{io_in_bits_ctrl_code[12]}})	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:449:33, :455:31, :456:31, :457:31, :458:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :33:54, src/main/scala/chisel3/util/Mux.scala:130:16
       2'b00:
         casez_tmp = io_in_bits_aluResult;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54
       2'b01:
@@ -100,53 +94,56 @@ module Wbu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pip
       2'b10:
         casez_tmp = io_in_bits_csrRdata;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54
       default:
-        casez_tmp = _nextPc_T_5;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54, :38:27
-    endcase	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54
+        casez_tmp = io_in_bits_aluResult;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:33:54
+    endcase	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:449:33, :455:31, :456:31, :457:31, :458:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :33:54, src/main/scala/chisel3/util/Mux.scala:130:16
   end // always_comb
   wire [31:0] csrData =
-    io_in_bits_ctrl_csrOp == 2'h2
-      ? io_in_bits_csrRdata & ~io_in_bits_csrWdata
-      : {32{io_in_bits_ctrl_csrOp == 2'h1}} & io_in_bits_csrRdata | io_in_bits_csrWdata;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :41:54, :45:{32,34}
-  wire        _status_T = io_in_bits_csrAddr == 12'h300;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:52:19
-  wire        _mtvec_T = io_in_bits_csrAddr == 12'h305;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:54:19
+    io_in_bits_ctrl_code[1:0] == 2'h2
+      ? io_in_bits_csrRdata & ~io_in_bits_aluResult
+      : {32{io_in_bits_ctrl_code[1:0] == 2'h1}} & io_in_bits_csrRdata
+        | io_in_bits_aluResult;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:441:25, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :41:55, :45:{32,34}
+  wire        _status_T = io_in_bits_loadData[11:0] == 12'h300;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:49:28, :53:16
+  wire        _mtvec_T = io_in_bits_loadData[11:0] == 12'h305;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:49:28, :55:16
   wire [31:0] csrWriteData =
     _status_T
       ? {csrData[31:13], 2'h3, csrData[10:0]}
-      : io_in_bits_csrAddr == 12'h341
+      : io_in_bits_loadData[11:0] == 12'h341
           ? {csrData[31:2], 2'h0}
-          : _mtvec_T ? {csrData[31:2], 1'h0, csrData[1:0] == 2'h1} : csrData;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:273:{47,63}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :41:54, :52:19, :53:{19,46,54}, :54:19, :55:{12,46,53}, src/main/scala/chisel3/util/Mux.scala:130:16
-  wire        exptEn = v & io_in_bits_expt_en;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :60:24
-  wire        csrWen = io_in_bits_ctrl_code[10] & ~exptEn;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:449:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:60:24, :61:{38,41}
-  wire [31:0] status = csrWen & _status_T ? csrWriteData : io_csrStatus;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:52:19, :61:38, :63:{8,16}, src/main/scala/chisel3/util/Mux.scala:130:16
-  wire [31:0] mtvec = csrWen & _mtvec_T ? csrWriteData : io_csrMtvec;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:54:19, :61:38, :65:{8,16}, src/main/scala/chisel3/util/Mux.scala:130:16
-  wire        mret = v & io_in_bits_ctrl_code[14] & (&io_in_bits_ctrl_sysOp) & ~exptEn;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:452:31, :457:{33,42}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :60:24, :61:41, :66:{24,42}
-  wire        intTake = v & io_interrupt & status[3] & ~exptEn & ~mret;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:457:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :60:24, :61:41, :63:8, :66:{24,42}, :67:{24,40,49,53,64,67}
-  wire        trap = exptEn | intTake;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:60:24, :67:{24,40,53,64}, :68:29
+          : _mtvec_T ? {csrData[31:2], 1'h0, csrData[1:0] == 2'h1} : csrData;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:273:{47,63}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :41:55, :49:28, :53:16, :54:{16,43,51}, :55:16, :56:{12,46,53}, src/main/scala/chisel3/util/Mux.scala:130:16
+  wire        exptEn = v & io_in_bits_expt_en;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :61:24
+  wire        csrWen = io_in_bits_ctrl_code[10] & ~exptEn;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:457:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:61:24, :62:{38,41}
+  wire [31:0] status = csrWen & _status_T ? csrWriteData : io_csrStatus;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:53:16, :62:38, :64:{8,16}, src/main/scala/chisel3/util/Mux.scala:130:16
+  wire [31:0] mtvec = csrWen & _mtvec_T ? csrWriteData : io_csrMtvec;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:55:16, :62:38, :66:{8,16}, src/main/scala/chisel3/util/Mux.scala:130:16
+  wire        mret =
+    v & io_in_bits_ctrl_code[14] & (&(io_in_bits_ctrl_code[1:0])) & ~exptEn;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:441:25, :460:31, :465:{33,42}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :61:24, :62:41, :67:{24,42}
+  wire        intTake = v & io_interrupt & status[3] & ~exptEn & ~mret;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:465:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :61:24, :62:41, :64:8, :67:{24,42}, :68:{24,40,49,53,64,67}
+  wire        trap = exptEn | intTake;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:61:24, :68:{24,40,53,64}, :69:29
   wire        fenceI =
-    v & io_in_bits_ctrl_code[14] & io_in_bits_ctrl_sysOp == 2'h0 & ~trap;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:452:31, :458:{33,42}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :68:29, :69:{24,44,47}
-  wire        _io_csrTrap_tval_T_2 = io_in_bits_ctrl_sysOp == 2'h2;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:456:42, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
+    v & io_in_bits_ctrl_code[14] & io_in_bits_ctrl_code[1:0] == 2'h0 & ~trap;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:441:25, :460:31, :466:{33,42}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :69:29, :70:{24,44,47}
+  wire [31:0] _sequentialPc_T = io_in_bits_pc + 32'h4;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:75:28
+  wire [31:0] archDnpc =
+    (|(io_in_bits_ctrl_code[13:12])) ? io_in_bits_csrRdata : _sequentialPc_T;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:458:48, :459:48, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:75:28, :76:{25,41}
   wire [31:0] nextPc =
-    exptEn & io_in_bits_ctrl_code[14] & _io_csrTrap_tval_T_2
-      ? _nextPc_T_5
+    exptEn & io_in_bits_ctrl_code[14] & io_in_bits_ctrl_code[1:0] == 2'h2
+      ? _sequentialPc_T
       : trap
           ? {mtvec[31:2], 2'h0} + {26'h0, intTake & mtvec[1:0] == 2'h1 ? 6'h2C : 6'h0}
-          : mret ? {io_csrMepc[31:2], 2'h0} : io_in_bits_dnpc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:452:31, :456:{33,42}, :457:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :38:27, :60:24, :65:8, :66:{24,42}, :67:{24,40,53,64}, :68:29, :70:31, :72:{31,36,45,53,60}, :73:{25,36}, :76:25, :77:12, :79:{8,30}
-  wire        redirectFire = v & (trap | mret | fenceI);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:457:33, :458:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :66:{24,42}, :68:29, :69:{24,44}, :81:{29,38,46}
-  reg         redirect_valid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:82:29
-  reg  [31:0] redirect_target;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:82:29
-  reg         fenceFlush;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:87:27
+          : mret ? {io_csrMepc[31:2], 2'h0} : archDnpc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:441:25, :460:31, :464:{33,42}, :465:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :61:24, :66:8, :67:{24,42}, :68:{24,40,53,64}, :69:29, :71:31, :73:{31,36,45,53,60}, :74:{25,36}, :75:28, :76:25, :79:25, :80:12, :82:{8,30}
+  wire        redirectFire = v & (trap | mret | fenceI);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:465:33, :466:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:30:28, :67:{24,42}, :69:29, :70:{24,44}, :84:{31,40,48}
+  reg         redirectValid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:85:31
+  reg  [31:0] redirectTarget;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:86:27
+  reg         fenceFlush;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:91:27
   always @(posedge clock) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
     if (reset) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
-      redirect_valid <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :82:29
-      redirect_target <= 32'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:82:29, <stdin>:1236:44
-      fenceFlush <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :87:27
+      redirectValid <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :85:31
+      fenceFlush <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :91:27
     end
     else begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
-      redirect_valid <= redirectFire;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:81:29, :82:29
-      if (redirectFire)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:81:29
-        redirect_target <= nextPc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:76:25, :82:29
-      fenceFlush <= redirectFire & fenceI;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:458:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:69:{24,44}, :81:29, :87:27, :88:30
+      redirectValid <= redirectFire;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:84:31, :85:31
+      fenceFlush <= redirectFire & fenceI;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:466:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:70:{24,44}, :84:31, :91:27, :92:30
     end
+    if (redirectFire)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:84:31
+      redirectTarget <= nextPc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:79:25, :86:27
   end // always @(posedge)
   `ifdef ENABLE_INITIAL_REG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
     `ifdef FIRRTL_BEFORE_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
@@ -161,21 +158,21 @@ module Wbu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pip
         for (logic [1:0] i = 2'h0; i < 2'h2; i += 2'h1) begin
           _RANDOM[i[0]] = `RANDOM;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
         end	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
-        redirect_valid = _RANDOM[1'h0][0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :82:29
-        redirect_target = {_RANDOM[1'h0][31:1], _RANDOM[1'h1][0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :82:29
-        fenceFlush = _RANDOM[1'h1][1];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :82:29, :87:27
+        redirectValid = _RANDOM[1'h0][0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :85:31
+        redirectTarget = {_RANDOM[1'h0][31:1], _RANDOM[1'h1][0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :85:31, :86:27
+        fenceFlush = _RANDOM[1'h1][1];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :86:27, :91:27
       `endif // RANDOMIZE_REG_INIT
     end // initial
     `ifdef FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
       `FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
     `endif // FIRRTL_AFTER_INITIAL
   `endif // ENABLE_INITIAL_REG_
-  assign io_in_ready = ~reset;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :112:39
+  assign io_in_ready = ~reset;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :117:39
   assign io_out_valid = v;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28
   assign io_out_bits_pc = io_in_bits_pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
-  assign io_out_bits_dnpc = nextPc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :76:25
-  assign io_csrWrite_wen = v & ~exptEn & (io_in_bits_ctrl_code[10] | mret);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:449:31, :457:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :60:24, :61:41, :66:{24,42}, :105:{31,42,62}
-  assign io_csrWrite_waddr = mret ? 12'h300 : io_in_bits_csrAddr;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:457:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :52:19, :66:{24,42}, :106:27
+  assign io_out_bits_dnpc = nextPc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :79:25
+  assign io_csrWrite_wen = v & ~exptEn & (io_in_bits_ctrl_code[10] | mret);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:457:31, :465:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :61:24, :62:41, :67:{24,42}, :110:{31,42,62}
+  assign io_csrWrite_waddr = mret ? 12'h300 : io_in_bits_loadData[11:0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:465:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :49:28, :53:16, :67:{24,42}, :111:27
   assign io_csrWrite_wdata =
     mret
       ? {io_csrStatus[31:13],
@@ -184,21 +181,21 @@ module Wbu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pip
          1'h1,
          io_csrStatus[6:4],
          {1'h0, io_csrStatus[2:0]} | {io_csrStatus[7], 3'h0}}
-      : csrWriteData;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:273:{47,63}, :277:{23,46,55,66,72}, :457:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :66:{24,42}, :107:27, src/main/scala/chisel3/util/Mux.scala:130:16
-  assign io_csrTrap_en = v & trap;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :68:29, :93:31
-  assign io_csrTrap_epc = exptEn ? io_in_bits_pc : io_in_bits_dnpc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :60:24, :99:27
-  assign io_csrTrap_cause = exptEn ? io_in_bits_expt_cause : 32'h8000000B;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :60:24, :94:27
+      : csrWriteData;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:273:{47,63}, :277:{23,46,55,66,72}, :465:33, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :67:{24,42}, :112:27, src/main/scala/chisel3/util/Mux.scala:130:16
+  assign io_csrTrap_en = v & trap;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :69:29, :98:31
+  assign io_csrTrap_epc = exptEn ? io_in_bits_pc : archDnpc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :61:24, :76:25, :104:24
+  assign io_csrTrap_cause = exptEn ? {28'h0, io_in_bits_expt_cause} : 32'h8000000B;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :61:24, :99:27
   assign io_csrTrap_tval =
-    exptEn & io_in_bits_ctrl_code[14] & _io_csrTrap_tval_T_2
+    exptEn & io_in_bits_ctrl_code[14] & io_in_bits_ctrl_code[1:0] == 2'h2
       ? io_gprA0
-      : io_in_bits_expt_tval;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:452:31, :456:{33,42}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :60:24, :101:{27,35}
+      : io_in_bits_csrRdata;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:441:25, :460:31, :464:{33,42}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :61:24, :106:{27,35}
   assign io_csrTrap_status =
-    {status[31:13], 2'h3, status[10:8], {1'h0, status[6:0] & 7'h77} | {status[3], 7'h0}};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:273:{47,63}, :275:{23,46,66}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :63:8, :67:49
-  assign io_redirect_valid = redirect_valid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :82:29
-  assign io_redirect_target = redirect_target;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :82:29
-  assign io_fenceI = fenceFlush;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :87:27
-  assign io_blockMem = redirectFire;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :81:29
-  assign io_gprWrite_wen = v & ~exptEn & io_in_bits_ctrl_code[7] & (|io_in_bits_rdAddr);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:445:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :60:24, :61:41, :108:{31,42,61,74}
+    {status[31:13], 2'h3, status[10:8], {1'h0, status[6:0] & 7'h77} | {status[3], 7'h0}};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:273:{47,63}, :275:{23,46,66}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :64:8, :68:49
+  assign io_redirect_valid = redirectValid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :85:31
+  assign io_redirect_target = redirectTarget;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :86:27
+  assign io_fenceI = fenceFlush;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :91:27
+  assign io_blockMem = redirectFire;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :84:31
+  assign io_gprWrite_wen = v & ~exptEn & io_in_bits_ctrl_code[7] & (|io_in_bits_rdAddr);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:453:31, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :30:28, :61:24, :62:41, :113:{31,42,61,74}
   assign io_gprWrite_waddr = io_in_bits_rdAddr;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7
   assign io_gprWrite_wdata = casez_tmp;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Wbu.scala:12:7, :33:54
 endmodule

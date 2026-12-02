@@ -28,8 +28,9 @@ class Lsu() extends Module {
   val beatIndex = RegInit(0.U(2.W))
   val firstData = Reg(UInt(CONFIG_DATA_WIDTH.W))
 
-  val addr = in.aluResult
-  val off = addr(1, 0)
+  val addr     = in.aluResult
+  val beatAddr = addr + beatIndex
+  val off      = addr(1, 0)
   val accessBytes = MuxLookup(in.ctrl.memOp(1, 0), 1.U)(
     Seq(0.U -> 1.U, 1.U -> 2.U, 2.U -> 4.U)
   )
@@ -40,7 +41,7 @@ class Lsu() extends Module {
   // 跨字 load 读两个字后拼接；跨字 store 逐字节提交，避免改写相邻字节。
   io.cache.req.valid := io.in.valid && isMemInst && !io.kill && !reset.asBool &&
     !pending && !responseValid && !discard
-  io.cache.req.addr  := addr + beatIndex
+  io.cache.req.addr  := beatAddr
   io.cache.req.op    := Mux(splitStore, MemOp.SB, in.ctrl.memOp)
   io.cache.req.wdata := Mux(splitStore,
     in.storeData >> Cat(beatIndex, 0.U(3.W)), in.storeData)
@@ -84,8 +85,10 @@ class Lsu() extends Module {
   }
 
   val rdata = responseData
-  val loadWord = Mux(beatIndex =/= 0.U, Cat(rdata, firstData) >> Cat(off, 0.U(3.W)),
-    Cat(0.U(32.W), rdata) >> Cat(off, 0.U(3.W)))(31, 0)
+  val loadWord = (Cat(
+    Mux(beatIndex === 0.U, 0.U, rdata),
+    Mux(beatIndex === 0.U, rdata, firstData)
+  ) >> Cat(off, 0.U(3.W)))(31, 0)
   val byteSel = loadWord(7, 0)
   val halfSel = loadWord(15, 0)
   val loadData = MuxLookup(in.ctrl.memOp, loadWord)(
@@ -102,20 +105,21 @@ class Lsu() extends Module {
   ExptDefaults(expt)
   expt.en    := responseValid && responseError
   expt.cause := Mux(in.ctrl.isStore, ExptCode.STORE_ACCESS, ExptCode.LOAD_ACCESS)
-  expt.tval  := addr + beatIndex
+  expt.tval  := beatAddr
 
   // 上游异常不访问 Cache；AXI 错误在本级转换为 load/store access fault。
   val memWait = isMemInst && !responseValid
   io.in.ready           := io.out.ready && !memWait && !io.kill
   io.out.valid          := io.in.valid && !memWait && !io.kill
   io.out.bits.pc        := in.pc
-  io.out.bits.dnpc      := in.dnpc
   io.out.bits.aluResult := in.aluResult
-  io.out.bits.loadData  := loadData
+  io.out.bits.loadData  := Mux(in.ctrl.isCsrOp, in.storeData, loadData)
   io.out.bits.rdAddr    := in.rdAddr
   io.out.bits.ctrl      := in.ctrl
-  io.out.bits.csrAddr   := in.csrAddr
-  io.out.bits.csrWdata  := in.csrWdata
-  io.out.bits.csrRdata  := in.csrRdata
+  io.out.bits.csrRdata := Mux(
+    !in.expt.en && responseValid && responseError,
+    beatAddr,
+    in.csrRdata
+  )
   io.out.bits.expt      := Mux(in.expt.en, in.expt, expt)
 }

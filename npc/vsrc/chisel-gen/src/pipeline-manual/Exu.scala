@@ -6,18 +6,15 @@ import scala.language.reflectiveCalls
 import config.AutoConfig._
 import config.ManuConfig._
 
-/** EXU：ALU、分支解析与静态预测修正、CSR 读（返回旧值）、异常检测及 MEM/WB 数据前递。 */
+/** EXU：ALU、分支解析与静态预测修正、CSR 读（返回旧值）、异常检测及 RAW 等待。 */
 class Exu() extends Module {
   val io = IO(new Bundle {
     val in        = Flipped(Decoupled(new IdBundle()))
     val out       = Decoupled(new ExBundle())
-    // 前递数据
-    val lsStage   = Input(new ExBundle())
-    val lsValid   = Input(Bool())
-    val wbStage   = Input(new LsBundle())
-    val wbValid   = Input(Bool())
-    val wbData    = Input(UInt(CONFIG_ADDR_WIDTH.W)) // WBU 最终写回数据（含 load 数据）
-    val loadStall = Input(Bool())                    // MEM load 的结果尚未进入 WB
+    val gprRs1    = Input(UInt(CONFIG_DATA_WIDTH.W))
+    val gprRs2    = Input(UInt(CONFIG_DATA_WIDTH.W))
+    val exRead    = Output(Bool())
+    val loadStall = Input(Bool()) // 相关源寄存器的结果尚未写回
     // CSR读口（读旧值）
     val csrRead   = new RegReadIO(CSR_ADDR_W, CONFIG_ADDR_WIDTH)
     // 预测失败 / 跳转修正重定向
@@ -29,68 +26,51 @@ class Exu() extends Module {
   val expt = Wire(new Expt)
   ExptDefaults(expt);
 
-  // ---------------- 前递 ----------------
-  // EX/MEM 级前递需用"真实写回值"：CSR 指令写回 csrRdata、JAL/JALR 写回 pc+4
-  val lsFwData                               = MuxLookup(io.lsStage.ctrl.wbOp, io.lsStage.aluResult)(
-    Seq(
-      WbOp.CSR  -> io.lsStage.csrRdata,  // CSR
-      WbOp.PC_4 -> (io.lsStage.pc + 4.U) // JAL/JALR
-    )
-  )
-  val lsCanForward                           = io.lsValid && io.lsStage.ctrl.isRdWen &&
-    !io.lsStage.ctrl.isLoad && !io.lsStage.expt.en && io.lsStage.rdAddr =/= 0.U
-  val wbCanForward                           = io.wbValid && io.wbStage.ctrl.isRdWen &&
-    !io.wbStage.expt.en && io.wbStage.rdAddr =/= 0.U
-  def fwd(regAddr: UInt, regVal: UInt): UInt = Mux(
-    regAddr === 0.U,
-    0.U,
-    MuxCase(
-      regVal,
-      Seq(
-        (lsCanForward && io.lsStage.rdAddr === regAddr) -> lsFwData,
-        (wbCanForward && io.wbStage.rdAddr === regAddr) -> io.wbData
-      )
-    )
-  )
+  def readOperand(regAddr: UInt, regVal: UInt): UInt =
+    Mux(regAddr === 0.U, 0.U, regVal)
 
-  // EX 被反压时保存已经看到的前递值，避免生产者离开 WB 后退回 ID 的旧操作数。
+  // EX 暂停时 ID 不会接受新指令，复用其 GPR 读口读取当前 EX 操作数。
   val operandsHeld = RegInit(false.B)
-  val heldRs1      = Reg(UInt(CONFIG_DATA_WIDTH.W))
-  val heldRs2      = Reg(UInt(CONFIG_DATA_WIDTH.W))
-  val rs1f         = fwd(in.rs1Addr, Mux(operandsHeld, heldRs1, in.rs1Val))
-  val rs2f         = fwd(in.rs2Addr, Mux(operandsHeld, heldRs2, in.rs2Val))
-  when(io.in.valid && !io.in.ready) {
-    operandsHeld := true.B
-    heldRs1      := rs1f
-    heldRs2      := rs2f
-  }.otherwise {
-    operandsHeld := false.B
-  }
+  val holdOperands = io.in.valid && !io.in.ready
+  val rs1f         = readOperand(in.rs1Addr, Mux(operandsHeld, io.gprRs1, in.rs1Val))
+  val rs2f         = readOperand(in.rs2Addr, Mux(operandsHeld, io.gprRs2, in.rs2Val))
+  operandsHeld := holdOperands
+  io.exRead    := operandsHeld || holdOperands
 
   // ---------------- ALU ----------------
-  val isLui     = in.inst(6, 0) === "b0110111".U
-  val opA       = Mux(in.ctrl.isUsePc, in.pc, Mux(isLui, 0.U, rs1f))
-  val opB       = Mux(in.ctrl.isUseImm, in.imm, rs2f)
-  val shamt     = opB(4, 0)
-  val aluResult = MuxLookup(in.ctrl.aluOp, opA + opB)(
+  val isLui      = in.isLui
+  val opA        = Mux(in.ctrl.isUsePc, in.pc, Mux(isLui, 0.U, rs1f))
+  val opB        = Mux(in.ctrl.isUseImm, in.imm, rs2f)
+  val shamt      = opB(4, 0)
+  val shiftLeft  = in.ctrl.aluOp === AluOp.SLL
+  val shiftInput = Mux(shiftLeft, Reverse(opA), opA)
+  val shiftSign  = in.ctrl.aluOp === AluOp.SRA && opA(31)
+  val shiftRight = (Cat(shiftSign, shiftInput).asSInt >> shamt)(31, 0)
+  val shiftValue = Mux(shiftLeft, Reverse(shiftRight), shiftRight)
+  val isControl = in.ctrl.isBrOp || in.ctrl.isJpOp
+  val subtract = in.ctrl.aluOp === AluOp.SUB || in.ctrl.isBrOp ||
+    in.ctrl.aluOp === AluOp.SLT || in.ctrl.aluOp === AluOp.SLTU
+  val addSubB = Cat(subtract, opB ^ Fill(CONFIG_DATA_WIDTH, subtract))
+  val addSubResult = Cat(0.U(1.W), opA) + addSubB + subtract
+  val lt = Mux(opA(31) === opB(31), addSubResult(31), opA(31))
+  val ltu = addSubResult(32)
+  val aluResult = MuxLookup(in.ctrl.aluOp, addSubResult(31, 0))(
     Seq(
-      AluOp.ADD  -> (opA + opB),
-      AluOp.SUB  -> (opA - opB),
+      AluOp.ADD  -> addSubResult(31, 0),
+      AluOp.SUB  -> addSubResult(31, 0),
       AluOp.AND  -> (opA & opB),
       AluOp.OR   -> (opA | opB),
       AluOp.XOR  -> (opA ^ opB),
-      AluOp.SLL  -> (opA << shamt),
-      AluOp.SRL  -> (opA >> shamt),
-      AluOp.SRA  -> (opA.asSInt >> shamt).asUInt,
-      AluOp.SLT  -> (opA.asSInt < opB.asSInt).asUInt,
-      AluOp.SLTU -> (opA < opB)
+      AluOp.SLL  -> shiftValue,
+      AluOp.SRL  -> shiftValue,
+      AluOp.SRA  -> shiftValue,
+      AluOp.SLT  -> lt,
+      AluOp.SLTU -> ltu
     )
   )
 
   // ---------------- 分支解析 ----------------
   val eq         = rs1f === rs2f
-  val lt         = rs1f.asSInt < rs2f.asSInt
-  val ltu        = rs1f < rs2f
   val brTaken    = in.ctrl.isBrOp && MuxLookup(in.ctrl.brOp, false.B)(
     Seq(
       BrOp.BEQ  -> eq,
@@ -101,13 +81,15 @@ class Exu() extends Module {
       BrOp.BGEU -> !ltu
     )
   )
-  val brTarget   = in.pc + in.imm
-  val jalrTarget = (rs1f + in.imm) & (~1.U(CONFIG_ADDR_WIDTH.W)).asUInt
-  // 条件分支修正走向，JALR 等待 rs1 后修正；JAL 已在 IF 预测，不应误报。
+  val pc4        = in.pc + 4.U
+  val targetSum  = Mux(in.ctrl.isJalr, rs1f, in.pc) + in.imm
+  val brTarget   = targetSum
+  val jalrTarget = Cat(targetSum(31, 1), 0.U(1.W))
+  // IF 统一预测不跳转，EX 修正所有实际跳转。
   val mispredict =
-    (in.ctrl.isBrOp && (brTaken =/= in.predTaken)) || in.ctrl.isJalr
+    (in.ctrl.isBrOp && brTaken) || in.ctrl.isJpOp
   val redirTgt   = MuxCase(
-    in.pc + 4.U,
+    pc4,
     Seq(
       in.ctrl.isJalr             -> jalrTarget,
       (in.ctrl.isJal || brTaken) -> brTarget
@@ -130,44 +112,56 @@ class Exu() extends Module {
   )
 
   // 与 cause 使用相同优先级；上游异常在输出处连同 tval 一起优先透传。
-  expt.tval := MuxCase(
+  val localTval = MuxCase(
     0.U,
     Seq(
-      in.ctrl.isIllegal -> in.inst,
+      in.ctrl.isIllegal -> in.imm,
       in.ctrl.isEcall   -> 0.U,
       in.ctrl.isEbreak  -> in.pc,
       fetchMis          -> fetchTgt
     )
   )
+  expt.tval := localTval
 
   // ---------------- CSR读写 ----------------
   io.csrRead.en   := true.B
-  io.csrRead.addr := in.inst(31, 20)
-  val csrWdata = Mux(in.ctrl.isCsrImm, Cat(0.U(27.W), in.inst(19, 15)), rs1f)
+  io.csrRead.addr := in.csrAddr
+  val csrWdata = rs1f
 
   // ---------------- 流水线处理 ----------------
-  // load-use 时保持 EX 指令，等 load 进入 WB 后使用真实写回数据。
+  // RAW 时保持 EX 指令，等生产者写回后从 GPR 读取真实结果。
   io.in.ready           := io.out.ready && !io.loadStall
   io.out.valid          := io.in.valid && !io.loadStall
   io.out.bits.pc        := in.pc
-  io.out.bits.dnpc      := redirTgt
-  io.out.bits.aluResult := aluResult
-  io.out.bits.storeData := rs2f
+  io.out.bits.aluResult := Mux(
+    in.ctrl.isCsrOp,
+    csrWdata,
+    Mux(in.ctrl.isJpOp, pc4, aluResult)
+  )
+  io.out.bits.storeData := Mux(in.ctrl.isCsrOp, in.csrAddr, rs2f)
   io.out.bits.rdAddr    := in.rdAddr
   io.out.bits.ctrl      := in.ctrl
-  io.out.bits.csrAddr   := in.inst(31, 20)
-  io.out.bits.csrWdata  := csrWdata
-  io.out.bits.csrRdata  := io.csrRead.data
+  io.out.bits.csrRdata := Mux(
+    in.expt.en,
+    in.pc,
+    Mux(
+      expt.en,
+      localTval,
+      Mux(isControl, redirTgt, Mux(in.ctrl.isCsrOp, io.csrRead.data, 0.U))
+    )
+  )
   io.out.bits.expt      := Mux(io.in.bits.expt.en, io.in.bits.expt, expt)
 
   // ---------------- 重定向（异常时不重定向，交由 WBU 走 mtvec） ----------------
   // EX 接受指令时同步锁存事件和目标，下一拍仅冲刷前端，保留 EX/MEM 中的自身。
-  // valid 每拍更新，反压或 load-use 等待时不发请求；寄存器隔断 flush 的组合反馈。
-  val redirectFire = io.in.fire && !in.expt.en && !expt.en && mispredict
-  val redirect     = RegInit(0.U.asTypeOf(new Redirect()))
-  redirect.valid := redirectFire
+  // valid 每拍更新，反压或 RAW 等待时不发请求；寄存器隔断 flush 的组合反馈。
+  val redirectFire   = io.in.fire && !in.expt.en && !expt.en && mispredict
+  val redirectValid  = RegInit(false.B)
+  val redirectTarget = Reg(UInt(CONFIG_ADDR_WIDTH.W))
+  redirectValid := redirectFire
   when(redirectFire) {
-    redirect.target := redirTgt
+    redirectTarget := redirTgt
   }
-  io.redirect    := redirect
+  io.redirect.valid  := redirectValid
+  io.redirect.target := redirectTarget
 }

@@ -55,12 +55,12 @@ class BaseCache(
   val Seq(idle, lookup, readAddr, readData, writeReq, writeResp, response) =
     Enum(7)
   val state                                                                = RegInit(idle)
-  val addr                                                                 = RegInit(0.U(CONFIG_ADDR_WIDTH.W))
-  val op                                                                   = RegInit(0.U(MemOp.width.W))
-  val wdata                                                                = RegInit(0.U(CONFIG_DATA_WIDTH.W))
-  val rspData                                                              = RegInit(0.U(CONFIG_DATA_WIDTH.W))
-  val rspError                                                             = RegInit(false.B)
-  val rspCacheStat                                                         = RegInit(CacheStat.NONE)
+  val addr                                                                 = Reg(UInt(CONFIG_ADDR_WIDTH.W))
+  val op                                                                   = Reg(UInt(MemOp.width.W))
+  val wdata                                                                = Reg(UInt(CONFIG_DATA_WIDTH.W))
+  val rspData                                                              = Reg(UInt(CONFIG_DATA_WIDTH.W))
+  val rspError                                                             = Reg(Bool())
+  val rspCacheStat                                                         = Reg(UInt(2.W))
   val flushPending                                                         = RegInit(false.B)
 
   when(io.flush) {

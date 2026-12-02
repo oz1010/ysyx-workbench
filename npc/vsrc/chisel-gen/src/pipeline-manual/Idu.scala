@@ -15,6 +15,9 @@ class Idu() extends Module {
     val gprRead1   = new RegReadIO(GPR_ADDR_W, CONFIG_ADDR_WIDTH)
     val gprRead2   = new RegReadIO(GPR_ADDR_W, CONFIG_ADDR_WIDTH)
     val gprWrite   = Flipped(new RegWriteIO(GPR_ADDR_W, CONFIG_ADDR_WIDTH))
+    val exRead     = Input(Bool())
+    val exRs1      = Input(UInt(GPR_ADDR_W.W))
+    val exRs2      = Input(UInt(GPR_ADDR_W.W))
     val exRedirect = Input(new Redirect())
     val wbRedirect = Input(new Redirect())
   })
@@ -69,9 +72,9 @@ class Idu() extends Module {
   val rs2Addr = inst(23, 20)
   val rdAddr  = inst(10, 7)
   io.gprRead1.en   := true.B
-  io.gprRead1.addr := rs1Addr
+  io.gprRead1.addr := Mux(io.exRead, io.exRs1, rs1Addr)
   io.gprRead2.en   := true.B
-  io.gprRead2.addr := rs2Addr
+  io.gprRead2.addr := Mux(io.exRead, io.exRs2, rs2Addr)
   // 旁路：本周期 WBU 正在写同一寄存器时直接取写回值（覆盖距离-3 RAW）
   val rs1Val = Mux(
     rs1Addr === 0.U,
@@ -93,18 +96,18 @@ class Idu() extends Module {
   )
 
   // ---------------- 流水线处理 ----------------
-  io.in.ready            := io.out.ready
-  io.out.valid           := io.in.valid
+  io.in.ready            := io.out.ready && !io.exRead
+  io.out.valid           := io.in.valid && !io.exRead
   io.out.bits.pc         := io.in.bits.pc
-  io.out.bits.inst       := io.in.bits.inst
+  io.out.bits.isLui      := opcode === "b0110111".U
+  io.out.bits.csrAddr    := inst(31, 20)
   io.out.bits.rs1Val     := rs1Val
   io.out.bits.rs2Val     := rs2Val
-  io.out.bits.imm        := immSel
+  io.out.bits.imm        := Mux(ctrl.isIllegal, inst, immSel)
   io.out.bits.rs1Addr    := rs1Addr
   io.out.bits.rs2Addr    := rs2Addr
   io.out.bits.rdAddr     := rdAddr
   io.out.bits.ctrl       := ctrl
   io.out.bits.predTaken  := io.in.bits.predTaken
-  io.out.bits.predTarget := io.in.bits.predTarget
   io.out.bits.expt       := Mux(io.in.bits.expt.en, io.in.bits.expt, expt)
 }

@@ -49,13 +49,16 @@ class riscv32e_core() extends RawModule {
     val wbRedirect  = wbu.io.redirect
     val globalFlush = exRedirect.valid || wbRedirect.valid
     val loadStall   = hazardUnit.io.stallEx
-    // load 留在 MEM 等待响应，相关指令保持在 EX，不能 flush 丢弃
+    // 生产者尚未写回时，相关指令保持在 EX，不能 flush 丢弃
     hazardUnit.io.exRs1    := regIdEx.io.out.bits.rs1Addr
     hazardUnit.io.exRs2    := regIdEx.io.out.bits.rs2Addr
     hazardUnit.io.exValid  := regIdEx.io.out.valid
-    hazardUnit.io.lsRd     := regExLs.io.out.bits.rdAddr
-    hazardUnit.io.lsIsLoad := regExLs.io.out.bits.ctrl.isLoad && regExLs.io.out.bits.ctrl.isRdWen
-    hazardUnit.io.lsValid  := regExLs.io.out.valid && !regExLs.io.out.bits.expt.en
+    hazardUnit.io.lsRd    := regExLs.io.out.bits.rdAddr
+    hazardUnit.io.lsWrite := regExLs.io.out.bits.ctrl.isRdWen
+    hazardUnit.io.lsValid := regExLs.io.out.valid && !regExLs.io.out.bits.expt.en
+    hazardUnit.io.wbRd    := regLsWb.io.out.bits.rdAddr
+    hazardUnit.io.wbWrite := regLsWb.io.out.bits.ctrl.isRdWen
+    hazardUnit.io.wbValid := regLsWb.io.out.valid && !regLsWb.io.out.bits.expt.en
 
     // ---------------- IFU ----------------
     ifu.io.reset_pc   := reset_pc
@@ -74,6 +77,9 @@ class riscv32e_core() extends RawModule {
     idu.io.gprWrite   := wbu.io.gprWrite
     idu.io.gprRead1 <> m_gprs.io.read1
     idu.io.gprRead2 <> m_gprs.io.read2
+    idu.io.exRead     := exu.io.exRead
+    idu.io.exRs1      := regIdEx.io.out.bits.rs1Addr
+    idu.io.exRs2      := regIdEx.io.out.bits.rs2Addr
     // IDU->EXU
     regIdEx.io.in <> idu.io.out
     regIdEx.io.flush  := globalFlush
@@ -81,12 +87,8 @@ class riscv32e_core() extends RawModule {
     regIdEx.io.out <> exu.io.in
 
     // ---------------- EXU ----------------
-    // 前递只跨真实级间边界：MEM 优先于 WB，不能连接 EXU 自己的输出
-    exu.io.lsValid := regExLs.io.out.valid
-    exu.io.lsStage := regExLs.io.out.bits
-    exu.io.wbValid := wbu.io.gprWrite.wen
-    exu.io.wbStage := regLsWb.io.out.bits
-    exu.io.wbData  := wbu.io.gprWrite.wdata
+    exu.io.gprRs1  := m_gprs.io.read1.data
+    exu.io.gprRs2  := m_gprs.io.read2.data
     // CSR 在 EX 读旧值前等待更老指令提交，避免 CSR RAW 和 trap 状态错拍。
     val csrStall = regIdEx.io.out.bits.ctrl.isCsrOp &&
       (regExLs.io.out.valid || regLsWb.io.out.valid)

@@ -150,7 +150,7 @@ object InstCode {
 
 // 异常码
 object ExptCode {
-  val width         = 32.W
+  val width         = 4.W
   val INST_ILLEGAL  = 2.U(width)
   val INST_ECALL    = 11.U(width)
   val INST_EBREAK   = 3.U(width)
@@ -426,14 +426,22 @@ object CacheIOSlaveDefaults {
 
 /** 控制信号（ID 级译码产生，随流水线传递） */
 class Ctrl extends Bundle {
-  val code  = InstCode()
-  val aluOp = AluOp()
-  val memOp = MemOp()
-  val wbOp  = WbOp()
-  val csrOp = CsrOp()
-  val jpOp  = JpOp()
-  val brOp  = BrOp()
-  val sysOp = SysOp()
+  val code = InstCode()
+
+  def aluOp: UInt = Mux(isAluOp, code(AluOp.width - 1, 0), AluOp.ADD)
+  def memOp: UInt = code(MemOp.width - 1, 0)
+  def wbOp: UInt = MuxCase(
+    WbOp.ALU,
+    Seq(
+      isLoad  -> WbOp.LOAD,
+      isCsrOp -> WbOp.CSR,
+      isJpOp  -> WbOp.PC_4
+    )
+  )
+  def csrOp: UInt = code(CsrOp.width - 1, 0)
+  def jpOp: UInt  = code(JpOp.width - 1, 0)
+  def brOp: UInt  = code(BrOp.width - 1, 0)
+  def sysOp: UInt = code(SysOp.width - 1, 0)
 
   // 布尔函数直接判断对应标识位是否存在（按位与结果不为 0）
   def isValid: Bool   = (code & InstCode.F_V) =/= 0.U
@@ -463,22 +471,7 @@ object Ctrl {
   def decode(inst: UInt): Ctrl = {
     val ctrl = Wire(new Ctrl)
     val code = InstCode.decode(inst)
-    ctrl.code  := code
-    // 低位只保存所属类别的操作码；写回类型由特征位独立生成。
-    ctrl.aluOp := Mux(ctrl.isAluOp, code(AluOp.width - 1, 0), AluOp.ADD)
-    ctrl.memOp := code(MemOp.width - 1, 0)
-    ctrl.wbOp  := MuxCase(
-      WbOp.ALU,
-      Seq(
-        ctrl.isLoad  -> WbOp.LOAD,
-        ctrl.isCsrOp -> WbOp.CSR,
-        ctrl.isJpOp  -> WbOp.PC_4
-      )
-    )
-    ctrl.csrOp := code(CsrOp.width - 1, 0)
-    ctrl.jpOp  := code(JpOp.width - 1, 0)
-    ctrl.brOp  := code(BrOp.width - 1, 0)
-    ctrl.sysOp := code(SysOp.width - 1, 0)
+    ctrl.code := code
 
     ctrl
   }
@@ -488,7 +481,7 @@ object Ctrl {
 class Expt() extends Bundle {
   val en    = Bool()
   // val epc   = UInt(CONFIG_ADDR_WIDTH.W) // 不需要传递，流水线有值
-  val cause = UInt(CONFIG_ADDR_WIDTH.W)
+  val cause = ExptCode()
   val tval  = UInt(CONFIG_ADDR_WIDTH.W)
 }
 object ExptDefaults {
@@ -511,7 +504,8 @@ class IfBundle() extends Bundle {
 /** ID数据 */
 class IdBundle() extends Bundle {
   val pc         = UInt(CONFIG_ADDR_WIDTH.W)
-  val inst       = UInt(CONFIG_ADDR_WIDTH.W)
+  val isLui      = Bool()
+  val csrAddr    = UInt(CSR_ADDR_W.W)
   val rs1Val     = UInt(CONFIG_ADDR_WIDTH.W)
   val rs2Val     = UInt(CONFIG_ADDR_WIDTH.W)
   val imm        = UInt(CONFIG_ADDR_WIDTH.W)
@@ -520,20 +514,16 @@ class IdBundle() extends Bundle {
   val rdAddr     = UInt(4.W)
   val ctrl       = new Ctrl
   val predTaken  = Bool()
-  val predTarget = UInt(CONFIG_ADDR_WIDTH.W)
   val expt       = new Expt
 }
 
 /** EX数据 */
 class ExBundle() extends Bundle {
   val pc        = UInt(CONFIG_ADDR_WIDTH.W)
-  val dnpc      = UInt(CONFIG_ADDR_WIDTH.W)
   val aluResult = UInt(CONFIG_ADDR_WIDTH.W)
   val storeData = UInt(CONFIG_ADDR_WIDTH.W)
   val rdAddr    = UInt(4.W)
   val ctrl      = new Ctrl
-  val csrAddr   = UInt(CSR_ADDR_W.W)
-  val csrWdata  = UInt(CONFIG_ADDR_WIDTH.W)
   val csrRdata  = UInt(CONFIG_ADDR_WIDTH.W)
   val expt      = new Expt
 }
@@ -541,13 +531,10 @@ class ExBundle() extends Bundle {
 /** LS数据 */
 class LsBundle() extends Bundle {
   val pc        = UInt(CONFIG_ADDR_WIDTH.W)
-  val dnpc      = UInt(CONFIG_ADDR_WIDTH.W)
   val aluResult = UInt(CONFIG_ADDR_WIDTH.W)
   val loadData  = UInt(CONFIG_ADDR_WIDTH.W)
   val rdAddr    = UInt(4.W)
   val ctrl      = new Ctrl
-  val csrAddr   = UInt(CSR_ADDR_W.W)
-  val csrWdata  = UInt(CONFIG_ADDR_WIDTH.W)
   val csrRdata  = UInt(CONFIG_ADDR_WIDTH.W)
   val expt      = new Expt
 }

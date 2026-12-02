@@ -43,140 +43,96 @@
     `define INIT_RANDOM_PROLOG_
   `endif // RANDOMIZE
 `endif // not def INIT_RANDOM_PROLOG_
-module Ifu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-  input         clock,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-                reset,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-  input  [31:0] io_reset_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output        io_cache_req_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input         io_cache_req_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output [31:0] io_cache_req_addr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input         io_cache_rsp_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input  [31:0] io_cache_rsp_data,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input         io_cache_rsp_error,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-                io_out_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output        io_out_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output [31:0] io_out_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-                io_out_bits_inst,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output        io_out_bits_predTaken,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output [31:0] io_out_bits_predTarget,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output        io_out_bits_expt_en,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  output [31:0] io_out_bits_expt_cause,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-                io_out_bits_expt_tval,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input         io_exRedirect_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input  [31:0] io_exRedirect_target,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input         io_wbRedirect_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-  input  [31:0] io_wbRedirect_target	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
+module Ifu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+  input         clock,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+                reset,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+  input  [31:0] io_reset_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  output        io_cache_req_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input         io_cache_req_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  output [31:0] io_cache_req_addr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input         io_cache_rsp_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input  [31:0] io_cache_rsp_data,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input         io_cache_rsp_error,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+                io_out_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  output        io_out_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  output [31:0] io_out_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+                io_out_bits_inst,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  output        io_out_bits_expt_en,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input         io_exRedirect_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input  [31:0] io_exRedirect_target,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input         io_wbRedirect_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+  input  [31:0] io_wbRedirect_target	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
 );
 
-  reg         reqPend;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25
-  reg         discard;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:33:25
-  reg  [31:0] reqPc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:34:21
-  reg         bufValid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:35:25
-  reg  [31:0] buf_pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-  reg  [31:0] buf_inst;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-  reg         buf_predTaken;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-  reg  [31:0] buf_predTarget;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-  reg         buf_expt_en;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-  reg  [31:0] buf_expt_tval;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-  reg  [31:0] pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:44:15
-  wire        isJal = io_cache_rsp_data[6:0] == 7'h6F;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:48:20, :50:23
-  wire        predT = io_cache_rsp_data[6:0] == 7'h63 & io_cache_rsp_data[31] | isJal;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:48:20, :49:23, :50:23, :52:13, :58:{23,44}
-  wire [31:0] responsePc = reqPend ? reqPc : pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25, :34:21, :44:15, :59:23
-  wire [31:0] predTgt =
-    isJal
-      ? responsePc
-        + {{12{io_cache_rsp_data[31]}},
-           io_cache_rsp_data[19:12],
-           io_cache_rsp_data[20],
-           io_cache_rsp_data[30:21],
-           1'h0}
-      : responsePc
-        + {{20{io_cache_rsp_data[31]}},
-           io_cache_rsp_data[7],
-           io_cache_rsp_data[30:25],
-           io_cache_rsp_data[11:8],
-           1'h0};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25, :50:23, :52:{13,23,32,46}, :54:{23,37,47}, :55:20, :56:20, :59:23, :60:{20,39,58}
-  wire        redirect = io_wbRedirect_valid | io_exRedirect_valid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:62:38
-  wire        dropRsp = io_cache_rsp_valid & (discard | redirect);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:33:25, :62:38, :66:{27,39}
-  wire [31:0] presented_pc = bufValid ? buf_pc : responsePc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:35:25, :36:21, :59:23, :75:22
-  wire        presented_predTaken = bufValid ? buf_predTaken : predT;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:35:25, :36:21, :58:44, :75:22
-  wire [31:0] presented_predTarget = bufValid ? buf_predTarget : predTgt;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:35:25, :36:21, :60:20, :75:22
-  wire        io_cache_req_valid_0 = ~reset & ~reqPend & ~bufValid & ~redirect;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25, :35:25, :62:38, :78:{25,39,42,51,54,64,67}
-  wire        io_out_valid_0 = (bufValid | io_cache_rsp_valid & ~dropRsp) & ~redirect;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:35:25, :62:38, :66:27, :78:67, :84:{39,52,55,66}
-  wire        reqFire = io_cache_req_valid_0 & io_cache_req_ready;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:78:{39,51,64}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
-  wire        _GEN = redirect | dropRsp;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21, :62:38, :66:27, :109:18, :111:35, :113:24
-  wire        _GEN_0 = io_out_ready & io_out_valid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:84:66, src/main/scala/chisel3/util/ReadyValidIO.scala:48:35
-  always @(posedge clock) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-    if (reset) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-      reqPend <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25
-      discard <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25, :33:25
-      bufValid <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25, :35:25
+  reg         reqPend;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:29:25
+  reg         discard;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:30:25
+  reg         bufValid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:31:25
+  reg  [31:0] bufInst;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:21
+  reg         bufError;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:33:21
+  reg  [31:0] pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:39:15
+  wire        redirect = io_wbRedirect_valid | io_exRedirect_valid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:51:38
+  wire        dropRsp = io_cache_rsp_valid & (discard | redirect);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:30:25, :51:38, :55:{27,39}
+  wire        io_cache_req_valid_0 = ~reset & ~reqPend & ~bufValid & ~redirect;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:29:25, :31:25, :51:38, :58:{25,39,42,51,54,64,67}
+  wire        io_out_valid_0 = (bufValid | io_cache_rsp_valid & ~dropRsp) & ~redirect;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:31:25, :51:38, :55:27, :58:67, :64:{39,52,55,66}
+  wire        _GEN = redirect | dropRsp;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:21, :51:38, :55:27, :88:18, :90:35, :92:24
+  wire        _GEN_0 = io_out_ready & io_out_valid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:64:66, src/main/scala/chisel3/util/ReadyValidIO.scala:48:35
+  always @(posedge clock) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+    if (reset) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+      reqPend <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:29:25
+      discard <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:29:25, :30:25
+      bufValid <= 1'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:29:25, :31:25
     end
-    else begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-      reqPend <= ~io_cache_rsp_valid & (reqFire | reqPend);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25, :93:18, :94:13, :95:35, :100:17, :101:13, :104:18, :105:13, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
-      discard <= ~io_cache_rsp_valid & (redirect & reqPend | discard);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:25, :33:25, :62:38, :93:18, :94:13, :95:{23,35}, :96:13
+    else begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+      reqPend <=
+        ~io_cache_rsp_valid & (io_cache_req_valid_0 & io_cache_req_ready | reqPend);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:29:25, :58:{39,51,64}, :73:18, :74:13, :75:35, :80:17, :81:13, :83:18, :84:13, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
+      discard <= ~io_cache_rsp_valid & (redirect & reqPend | discard);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:29:25, :30:25, :51:38, :73:18, :74:13, :75:{23,35}, :76:13
       bufValid <=
-        ~_GEN & (io_cache_rsp_valid ? ~io_out_ready : ~(bufValid & _GEN_0) & bufValid);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:35:25, :36:21, :109:18, :110:14, :111:35, :112:14, :113:24, :114:{14,17}, :118:{23,39}, :119:14, src/main/scala/chisel3/util/ReadyValidIO.scala:48:35
+        ~_GEN & (io_cache_rsp_valid ? ~io_out_ready : ~(bufValid & _GEN_0) & bufValid);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:31:25, :32:21, :88:18, :89:14, :90:35, :91:14, :92:24, :93:{14,17}, :98:{23,39}, :99:14, src/main/scala/chisel3/util/ReadyValidIO.scala:48:35
     end
-    if (reqFire)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:386:26
-      reqPc <= pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:34:21, :44:15
-    if (_GEN | ~(io_cache_rsp_valid & ~io_out_ready)) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21, :109:18, :111:35, :113:24, :114:17, :115:25, :116:11
+    if (_GEN | ~(io_cache_rsp_valid & ~io_out_ready)) begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:21, :33:21, :88:18, :90:35, :92:24, :93:17, :94:25, :95:16
     end
-    else begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21, :109:18, :111:35, :113:24
-      buf_pc <= responsePc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21, :59:23
-      buf_inst <= io_cache_rsp_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-      buf_predTaken <= predT;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21, :58:44
-      buf_predTarget <= predTgt;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21, :60:20
-      buf_expt_en <= io_cache_rsp_error;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:36:21
-      buf_expt_tval <= reqPc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:34:21, :36:21
+    else begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:33:21, :88:18, :90:35, :92:24
+      bufInst <= io_cache_rsp_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:32:21
+      bufError <= io_cache_rsp_error;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:33:21
     end
-    if (reset)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-      pc <= io_reset_pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:44:15
-    else if (io_wbRedirect_valid)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-      pc <= io_wbRedirect_target;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:44:15
-    else if (io_exRedirect_valid)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:24:14
-      pc <= io_exRedirect_target;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:44:15
+    if (reset)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+      pc <= io_reset_pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:39:15
+    else if (io_wbRedirect_valid)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+      pc <= io_wbRedirect_target;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:39:15
+    else if (io_exRedirect_valid)	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:21:14
+      pc <= io_exRedirect_target;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:39:15
     else if (_GEN_0)	// src/main/scala/chisel3/util/ReadyValidIO.scala:48:35
-      pc <= presented_predTaken ? presented_predTarget : presented_pc + 32'h4;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:44:15, :75:22, :130:{14,71}
+      pc <= pc + 32'h4;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:39:15, :48:20
   end // always @(posedge)
-  `ifdef ENABLE_INITIAL_REG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-    `ifdef FIRRTL_BEFORE_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-      `FIRRTL_BEFORE_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
+  `ifdef ENABLE_INITIAL_REG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+    `ifdef FIRRTL_BEFORE_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+      `FIRRTL_BEFORE_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
     `endif // FIRRTL_BEFORE_INITIAL
-    logic [31:0] _RANDOM[0:7];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-    initial begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-      `ifdef INIT_RANDOM_PROLOG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-        `INIT_RANDOM_PROLOG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
+    logic [31:0] _RANDOM[0:2];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+    initial begin	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+      `ifdef INIT_RANDOM_PROLOG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+        `INIT_RANDOM_PROLOG_	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
       `endif // INIT_RANDOM_PROLOG_
-      `ifdef RANDOMIZE_REG_INIT	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-        for (logic [3:0] i = 4'h0; i < 4'h8; i += 4'h1) begin
-          _RANDOM[i[2:0]] = `RANDOM;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-        end	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-        reqPend = _RANDOM[3'h0][0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :32:25
-        discard = _RANDOM[3'h0][1];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :32:25, :33:25
-        reqPc = {_RANDOM[3'h0][31:2], _RANDOM[3'h1][1:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :32:25, :34:21
-        bufValid = _RANDOM[3'h1][2];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :34:21, :35:25
-        buf_pc = {_RANDOM[3'h1][31:3], _RANDOM[3'h2][2:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :34:21, :36:21
-        buf_inst = {_RANDOM[3'h2][31:3], _RANDOM[3'h3][2:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :36:21
-        buf_predTaken = _RANDOM[3'h3][3];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :36:21
-        buf_predTarget = {_RANDOM[3'h3][31:4], _RANDOM[3'h4][3:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :36:21
-        buf_expt_en = _RANDOM[3'h4][4];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :36:21
-        buf_expt_tval = {_RANDOM[3'h5][31:5], _RANDOM[3'h6][4:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :36:21
-        pc = {_RANDOM[3'h6][31:5], _RANDOM[3'h7][4:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :36:21, :44:15
+      `ifdef RANDOMIZE_REG_INIT	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+        for (logic [1:0] i = 2'h0; i < 2'h3; i += 2'h1) begin
+          _RANDOM[i] = `RANDOM;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+        end	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+        reqPend = _RANDOM[2'h0][0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :29:25
+        discard = _RANDOM[2'h0][1];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :29:25, :30:25
+        bufValid = _RANDOM[2'h0][2];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :29:25, :31:25
+        bufInst = {_RANDOM[2'h0][31:3], _RANDOM[2'h1][2:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :29:25, :32:21
+        bufError = _RANDOM[2'h1][3];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :32:21, :33:21
+        pc = {_RANDOM[2'h1][31:4], _RANDOM[2'h2][3:0]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :32:21, :39:15
       `endif // RANDOMIZE_REG_INIT
     end // initial
-    `ifdef FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
-      `FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7
+    `ifdef FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
+      `FIRRTL_AFTER_INITIAL	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7
     `endif // FIRRTL_AFTER_INITIAL
   `endif // ENABLE_INITIAL_REG_
-  assign io_cache_req_valid = io_cache_req_valid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :78:{39,51,64}
-  assign io_cache_req_addr = pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :44:15
-  assign io_out_valid = io_out_valid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :84:66
-  assign io_out_bits_pc = presented_pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :75:22
-  assign io_out_bits_inst = bufValid ? buf_inst : io_cache_rsp_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :35:25, :36:21, :75:22
-  assign io_out_bits_predTaken = presented_predTaken;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :75:22
-  assign io_out_bits_predTarget = presented_predTarget;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :75:22
-  assign io_out_bits_expt_en = bufValid ? buf_expt_en : io_cache_rsp_error;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :35:25, :36:21, :75:22
-  assign io_out_bits_expt_cause = 32'h1;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :40:14
-  assign io_out_bits_expt_tval = bufValid ? buf_expt_tval : reqPc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:23:7, :34:21, :35:25, :36:21, :75:22
+  assign io_cache_req_valid = io_cache_req_valid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :58:{39,51,64}
+  assign io_cache_req_addr = pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :39:15
+  assign io_out_valid = io_out_valid_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :64:66
+  assign io_out_bits_pc = pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :39:15
+  assign io_out_bits_inst = bufValid ? bufInst : io_cache_rsp_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :31:25, :32:21, :42:17
+  assign io_out_bits_expt_en = bufValid ? bufError : io_cache_rsp_error;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Ifu.scala:20:7, :31:25, :33:21, :43:19
 endmodule

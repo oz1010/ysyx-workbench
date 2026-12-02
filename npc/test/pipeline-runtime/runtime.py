@@ -19,6 +19,31 @@ CASES = {
         addi a0, zero, 0
         ebreak
     """, 0, 6),
+    "alu": ("""
+        addi t0, zero, 1
+        slli t0, t0, 31
+        srai t1, t0, 31
+        srli t2, t0, 31
+        sub t1, zero, t1
+        slt t1, t0, zero
+        sltu t2, t0, zero
+        addi t2, zero, 2
+        sll t1, t0, t2
+        srl t1, t0, t2
+        sra t1, t0, t2
+        slt t2, t0, zero
+        sltu t2, t0, zero
+        blt t0, zero, 1f
+        addi a0, zero, 91
+        ebreak
+    1:
+        bltu t0, zero, 2f
+        addi a0, zero, 0
+        ebreak
+    2:
+        addi a0, zero, 91
+        ebreak
+    """, 0, 17),
     "load_store": ("""
         lui t0, 0x0f000
         addi t1, zero, -1
@@ -35,6 +60,17 @@ CASES = {
         addi a0, zero, 0
         ebreak
     """, 0, 14),
+    "load_use": ("""
+        lui t0, 0x0f000
+        addi t1, zero, 1
+        sw t1, 0(t0)
+        lw t2, 0(t0)
+        addi t2, t2, 2
+        lw t1, 0(t0)
+        add t2, t2, t1
+        addi a0, t2, 0
+        ebreak
+    """, 4, 9),
     "redirect": ("""
         addi t0, zero, 3
     loop:

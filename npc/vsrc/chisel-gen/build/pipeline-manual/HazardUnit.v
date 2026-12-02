@@ -48,12 +48,17 @@ module HazardUnit(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/
                io_exRs2,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
   input        io_exValid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
   input  [3:0] io_lsRd,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
-  input        io_lsIsLoad,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
+  input        io_lsWrite,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
                io_lsValid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
+  input  [3:0] io_wbRd,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
+  input        io_wbWrite,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
+               io_wbValid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
   output       io_stallEx	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:10:14
 );
 
   assign io_stallEx =
-    io_exValid & io_lsValid & io_lsIsLoad & (|io_lsRd)
-    & (io_lsRd == io_exRs1 | io_lsRd == io_exRs2);	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:9:7, :24:{28,42,57,68,76}, :25:{13,26,37}
+    io_exValid
+    & (io_lsValid & io_lsWrite & (|io_lsRd) & (io_lsRd == io_exRs1 | io_lsRd == io_exRs2)
+       | io_wbValid & io_wbWrite & (|io_wbRd)
+       & (io_wbRd == io_exRs1 | io_wbRd == io_exRs2));	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/HazardUnit.scala:9:7, :27:{11,20,26,34,41,54,60}, :29:28, :30:43
 endmodule

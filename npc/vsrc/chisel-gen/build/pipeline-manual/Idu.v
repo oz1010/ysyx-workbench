@@ -48,39 +48,32 @@ module Idu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pip
   input         io_in_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   input  [31:0] io_in_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
                 io_in_bits_inst,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  input         io_in_bits_predTaken,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_in_bits_expt_en,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  input  [31:0] io_in_bits_expt_cause,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_in_bits_expt_tval,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  input         io_in_bits_expt_en,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  input  [3:0]  io_in_bits_expt_cause,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   input         io_out_ready,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   output        io_out_valid,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   output [31:0] io_out_bits_pc,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_out_bits_inst,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_out_bits_rs1Val,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  output        io_out_bits_isLui,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  output [11:0] io_out_bits_csrAddr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  output [31:0] io_out_bits_rs1Val,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
                 io_out_bits_rs2Val,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
                 io_out_bits_imm,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   output [3:0]  io_out_bits_rs1Addr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
                 io_out_bits_rs2Addr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
                 io_out_bits_rdAddr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   output [14:0] io_out_bits_ctrl_code,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output [3:0]  io_out_bits_ctrl_aluOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_out_bits_ctrl_memOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output [1:0]  io_out_bits_ctrl_wbOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_out_bits_ctrl_csrOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output        io_out_bits_ctrl_jpOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output [2:0]  io_out_bits_ctrl_brOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output [1:0]  io_out_bits_ctrl_sysOp,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output        io_out_bits_predTaken,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_out_bits_expt_en,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output [31:0] io_out_bits_expt_cause,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-                io_out_bits_expt_tval,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  output [3:0]  io_gprRead1_addr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  output        io_out_bits_expt_en,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  output [3:0]  io_out_bits_expt_cause,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+                io_gprRead1_addr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   input  [31:0] io_gprRead1_data,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   output [3:0]  io_gprRead2_addr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   input  [31:0] io_gprRead2_data,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   input         io_gprWrite_wen,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
   input  [3:0]  io_gprWrite_waddr,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
-  input  [31:0] io_gprWrite_wdata	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  input  [31:0] io_gprWrite_wdata,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  input         io_exRead,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+  input  [3:0]  io_exRs1,	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
+                io_exRs2	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:12:14
 );
 
   wire [9:0]  _GEN = {io_in_bits_inst[14:12], io_in_bits_inst[6:0]};	// src/main/scala/chisel3/util/Lookup.scala:31:38
@@ -184,58 +177,54 @@ module Idu(	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pip
     | ctrl_code_code == 15'h4013 & (|_GEN_2)
       ? 15'h0
       : ctrl_code_code;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:130:{13,26,34,43,47,54,62,66,73}, :133:9, :135:{13,24,41,45,60}, :137:{13,25,42,46,61}, :138:{33,43,60,64,79}, :140:8, :141:23, :142:23, :143:24, src/main/scala/chisel3/util/Lookup.scala:33:37
-  assign io_in_ready = io_out_ready;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7
-  assign io_out_valid = io_in_valid;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7
+  wire        io_out_bits_isLui_0 = io_in_bits_inst[6:0] == 7'h37;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:30:20, :55:39
+  assign io_in_ready = io_out_ready & ~io_exRead;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :99:{42,45}
+  assign io_out_valid = io_in_valid & ~io_exRead;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :99:45, :100:41
   assign io_out_bits_pc = io_in_bits_pc;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7
-  assign io_out_bits_inst = io_in_bits_inst;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7
+  assign io_out_bits_isLui = io_out_bits_isLui_0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :55:39
+  assign io_out_bits_csrAddr = io_in_bits_inst[31:20];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:130:73
   assign io_out_bits_rs1Val =
     io_in_bits_inst[18:15] == 4'h0
       ? 32'h0
       : io_gprWrite_wen & io_gprWrite_waddr == io_in_bits_inst[18:15]
           ? io_gprWrite_wdata
-          : io_gprRead1_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :68:21, :76:19, :77:13, :79:8, :80:{23,44}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:41:55
+          : io_gprRead1_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :71:21, :79:19, :80:13, :82:8, :83:{23,44}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:490:14
   assign io_out_bits_rs2Val =
     io_in_bits_inst[23:20] == 4'h0
       ? 32'h0
       : io_gprWrite_wen & io_gprWrite_waddr == io_in_bits_inst[23:20]
           ? io_gprWrite_wdata
-          : io_gprRead2_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :69:21, :85:19, :86:13, :88:8, :89:{23,44}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:41:55
+          : io_gprRead2_data;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :72:21, :88:19, :89:13, :91:8, :92:{23,44}, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:490:14
   assign io_out_bits_imm =
-    io_in_bits_inst[6:0] == 7'h13 & io_in_bits_inst[14:12] == 3'h3
-      ? {20'h0, io_in_bits_inst[31:20]}
-      : io_in_bits_inst[6:0] == 7'h23
-          ? {{20{io_in_bits_inst[31]}}, io_in_bits_inst[31:25], io_in_bits_inst[11:7]}
-          : io_in_bits_inst[6:0] == 7'h6F
-              ? {{12{io_in_bits_inst[31]}},
-                 io_in_bits_inst[19:12],
-                 io_in_bits_inst[20],
-                 io_in_bits_inst[30:21],
-                 1'h0}
-              : io_in_bits_inst[6:0] == 7'h17 | io_in_bits_inst[6:0] == 7'h37
-                  ? {io_in_bits_inst[31:12], 12'h0}
-                  : {{20{io_in_bits_inst[31]}},
-                     io_in_bits_inst[6:0] == 7'h63
-                       ? {io_in_bits_inst[7],
-                          io_in_bits_inst[30:25],
-                          io_in_bits_inst[11:8],
-                          1'h0}
-                       : io_in_bits_inst[31:20]};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :27:20, :28:20, :29:20, :33:{24,33}, :34:{19,24}, :35:19, :38:9, :39:9, :40:9, :43:{19,24}, :44:19, :47:9, :48:9, :49:9, :52:39, :61:19, :62:{12,29,39}, :63:8, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:130:{54,73}, :496:14, src/main/scala/chisel3/util/Lookup.scala:31:38
-  assign io_out_bits_rs1Addr = io_in_bits_inst[18:15];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :68:21
-  assign io_out_bits_rs2Addr = io_in_bits_inst[23:20];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :69:21
-  assign io_out_bits_rdAddr = io_in_bits_inst[10:7];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :70:21
+    ctrl_code[4]
+      ? (io_in_bits_inst[6:0] == 7'h13 & io_in_bits_inst[14:12] == 3'h3
+           ? {20'h0, io_in_bits_inst[31:20]}
+           : io_in_bits_inst[6:0] == 7'h23
+               ? {{20{io_in_bits_inst[31]}},
+                  io_in_bits_inst[31:25],
+                  io_in_bits_inst[11:7]}
+               : io_in_bits_inst[6:0] == 7'h6F
+                   ? {{12{io_in_bits_inst[31]}},
+                      io_in_bits_inst[19:12],
+                      io_in_bits_inst[20],
+                      io_in_bits_inst[30:21],
+                      1'h0}
+                   : io_in_bits_inst[6:0] == 7'h17 | io_out_bits_isLui_0
+                       ? {io_in_bits_inst[31:12], 12'h0}
+                       : {{20{io_in_bits_inst[31]}},
+                          io_in_bits_inst[6:0] == 7'h63
+                            ? {io_in_bits_inst[7],
+                               io_in_bits_inst[30:25],
+                               io_in_bits_inst[11:8],
+                               1'h0}
+                            : io_in_bits_inst[31:20]})
+      : io_in_bits_inst;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :30:20, :31:20, :32:20, :36:{24,33}, :37:{19,24}, :38:19, :41:9, :42:9, :43:9, :46:{19,24}, :47:19, :50:9, :51:9, :52:9, :55:39, :64:19, :65:{12,29,39}, :66:8, :106:32, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:130:{54,73}, :140:8, :447:31, :489:14, src/main/scala/chisel3/util/Lookup.scala:31:38
+  assign io_out_bits_rs1Addr = io_in_bits_inst[18:15];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :71:21
+  assign io_out_bits_rs2Addr = io_in_bits_inst[23:20];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :72:21
+  assign io_out_bits_rdAddr = io_in_bits_inst[10:7];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :73:21
   assign io_out_bits_ctrl_code = ctrl_code;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:140:8
-  assign io_out_bits_ctrl_aluOp = ctrl_code[8] ? ctrl_code[3:0] : 4'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:41:55, :140:8, :446:31, :468:{22,41}
-  assign io_out_bits_ctrl_memOp = ctrl_code[3:0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:140:8, :468:41
-  assign io_out_bits_ctrl_wbOp =
-    ctrl_code[9] & ctrl_code[11] ? 2'h1 : ctrl_code[10] ? 2'h2 : {2{ctrl_code[12]}};	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:69:30, :70:30, :140:8, :441:33, :447:31, :448:31, :449:31, :450:31, src/main/scala/chisel3/util/Mux.scala:130:16
-  assign io_out_bits_ctrl_csrOp = ctrl_code[1:0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:140:8, :478:23
-  assign io_out_bits_ctrl_jpOp = ctrl_code[0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:140:8, :479:23
-  assign io_out_bits_ctrl_brOp = ctrl_code[2:0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:140:8, :480:23
-  assign io_out_bits_ctrl_sysOp = ctrl_code[1:0];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:140:8, :478:23
-  assign io_out_bits_predTaken = io_in_bits_predTaken;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7
   assign io_out_bits_expt_en = io_in_bits_expt_en;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7
-  assign io_out_bits_expt_cause = io_in_bits_expt_en ? io_in_bits_expt_cause : 32'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :109:32
-  assign io_out_bits_expt_tval = io_in_bits_expt_en ? io_in_bits_expt_tval : 32'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :109:32
-  assign io_gprRead1_addr = io_in_bits_inst[18:15];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :68:21
-  assign io_gprRead2_addr = io_in_bits_inst[23:20];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :69:21
+  assign io_out_bits_expt_cause = io_in_bits_expt_en ? io_in_bits_expt_cause : 4'h0;	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :112:32, /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Types.scala:490:14
+  assign io_gprRead1_addr = io_exRead ? io_exRs1 : io_in_bits_inst[18:15];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :71:21, :75:26
+  assign io_gprRead2_addr = io_exRead ? io_exRs2 : io_in_bits_inst[23:20];	// /root/project/ysyx-dev/ysyx-workbench/npc/vsrc/chisel-gen/src/pipeline-manual/Idu.scala:11:7, :72:21, :77:26
 endmodule

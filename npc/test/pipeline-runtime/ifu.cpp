@@ -110,8 +110,7 @@ int main(int argc, char** argv)
     dut.io_cache_rsp_data = 0x00000013;
     dut.eval();
     check(dut.io_out_valid && dut.io_out_bits_expt_en &&
-          dut.io_out_bits_expt_cause == 1 &&
-          dut.io_out_bits_expt_tval == 0x30000000, "fetch access fault");
+          dut.io_out_bits_pc == 0x30000000, "fetch access fault");
     tick();
     dut.io_cache_rsp_valid = 0;
     dut.io_cache_rsp_error = 0;
