@@ -1,7 +1,7 @@
 From 0bac8fd1a0e880ea955b1dd76c8218a9dd9660ed Mon Sep 17 00:00:00 2001
 From: oz1010 <uu90909@gmail.com>
 Date: Tue, 1 Dec 2026 14:29:39 +0800
-Subject: [PATCH 5/5] feat: using static STUID in CPU.scala
+Subject: [PATCH 5/6] feat: using static STUID in CPU.scala
 
 ---
  Makefile      | 2 --
