@@ -61,11 +61,6 @@ class Idu() extends Module {
       "b0100011".U -> immS  // S
     )
   )
-  val immSel = Mux(
-    opcode === "b0010011".U && funct3 === 3.U,
-    Cat(0.U(20.W), inst(31, 20)), // SLTIU：零扩展
-    imm
-  )
 
   // ---------------- 读寄存器 ----------------
   val rs1Addr = inst(18, 15)
@@ -103,7 +98,7 @@ class Idu() extends Module {
   io.out.bits.csrAddr    := inst(31, 20)
   io.out.bits.rs1Val     := rs1Val
   io.out.bits.rs2Val     := rs2Val
-  io.out.bits.imm        := Mux(ctrl.isIllegal, inst, immSel)
+  io.out.bits.imm        := Mux(ctrl.isIllegal, inst, imm)
   io.out.bits.rs1Addr    := rs1Addr
   io.out.bits.rs2Addr    := rs2Addr
   io.out.bits.rdAddr     := rdAddr
