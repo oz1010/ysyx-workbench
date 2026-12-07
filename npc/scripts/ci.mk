@@ -2,6 +2,8 @@ CI_CPU_FILE := $(CPU_VERILOG)
 CI_CPU_PREPROC = $(NPC_HOME)/build/ci/$(STUID).pre.v
 CI_TB_SRCS = $(NPC_HOME)/vsrc/iverilog/iv_top.v \
              $(NPC_HOME)/vsrc/iverilog/iv_memsys.v
+CI_RTL_SRCS = $(CI_CPU_FILE) $(CI_TB_SRCS)
+CI_NETLIST_SRCS = $(NETLIST) $(CELLS) $(CI_TB_SRCS)
 CI_IVERILOG_FLAGS = -g2012 $(addprefix -D,IN_YOSYS_STA NETLIST CI_STANDALONE) \
                     -s iv_top $(addprefix -I,$(NPC_HOME)/include $(NPC_HOME)/vsrc/core/common)
 CI_RTL_VVP = $(IV_GEN_DIR)/$(STUID).vvp
@@ -41,7 +43,7 @@ $(YSYXSOC_VERILOG):
 sim-verilator: $(CI_CPU_FILE)
 	@test -f "$(IMG)" || { echo "IMG=$(IMG) does not exist"; exit 1; }
 	@mkdir -p $(CI_VERILATOR_DIR) $(RESULT_DIR)
-	@$(VERILATOR) $(CI_VERILATOR_FLAGS) -o $(CI_VERILATOR_BINARY) $(CI_CPU_FILE) $(CI_TB_SRCS) $(IV_PS2_INPUT_SRC)
+	@$(VERILATOR) $(CI_VERILATOR_FLAGS) -o $(CI_VERILATOR_BINARY) $(CI_RTL_SRCS) $(IV_PS2_INPUT_SRC)
 	$(CI_VERILATOR_BINARY) $(CI_SIM_ARGS)
 
 amtest-image:
@@ -56,17 +58,22 @@ endif
 sim-iverilog: $(CI_CPU_FILE) $(IV_PS2_INPUT)
 	@test -f "$(IMG)" || { echo "IMG=$(IMG) does not exist"; exit 1; }
 	@mkdir -p $(IV_GEN_DIR) $(RESULT_DIR)
-	@iverilog $(CI_IVERILOG_FLAGS) -o $(CI_RTL_VVP) $(CI_CPU_FILE) $(CI_TB_SRCS)
+	@iverilog $(CI_IVERILOG_FLAGS) -o $(CI_RTL_VVP) $(CI_RTL_SRCS)
 	$(call git_commit, "sim RTL")
 	$(CI_VVP) $(CI_RTL_VVP) $(CI_SIM_ARGS)
+
+$(CI_NETLIST_VVP): $(CI_NETLIST_SRCS) \
+		$(NPC_HOME)/include/generated/autoconf.vh $(NPC_HOME)/scripts/ci.mk
+	@mkdir -p $(IV_GEN_DIR)
+	@iverilog $(CI_IVERILOG_FLAGS) -Dfunctional -o $@ $(CI_NETLIST_SRCS)
 
 sim-iverilog-netlist: $(IV_PS2_INPUT)
 	@test -f "$(IMG)" || { echo "IMG=$(IMG) does not exist"; exit 1; }
 	@test -f "$(NETLIST)" || { echo "NETLIST=$(NETLIST) does not exist"; exit 1; }
 	@test -f "$(CELLS)" || { echo "CELLS=$(CELLS) does not exist"; exit 1; }
-	@mkdir -p $(IV_GEN_DIR) $(RESULT_DIR)
-	@iverilog $(CI_IVERILOG_FLAGS) -Dfunctional -o $(CI_NETLIST_VVP) $(NETLIST) $(CELLS) $(CI_TB_SRCS)
-	$(call git_commit, "sim RTL")
+	@$(MAKE) --no-print-directory $(CI_NETLIST_VVP) NETLIST="$(NETLIST)" CELLS="$(CELLS)"
+	@mkdir -p $(RESULT_DIR)
+	$(call git_commit, "sim netlist")
 	$(CI_VVP) $(CI_NETLIST_VVP) $(CI_SIM_ARGS)
 
 .PHONY: verilog amtest-image sim-verilator sim-iverilog sim-iverilog-netlist
