@@ -32,6 +32,7 @@ CHISEL_VERILOG_FILES-$(CONFIG_ISA_RISCV_PIPELINE_CHISEL) = $(addprefix $(CHISEL_
 YSYXSOC_HOME ?= $(NPC_HOME)/../ysyxSoC
 YSYXSOC_VERILOG = $(YSYXSOC_HOME)/build/ysyxSoCFull.v
 VSRCS-y += ./vsrc/soc_defines.v
+VSRCS-y += ./vsrc/device/clint.v
 VSRCS-y += $(YSYXSOC_VERILOG)
 VSRCS-y += $(CPU_VERILOG)
 VDIRS_CORE-y							+= ./vsrc/core/common

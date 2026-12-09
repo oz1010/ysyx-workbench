@@ -31,6 +31,7 @@ static int clocks_left = 0;
 static bool sending_scancode = false;
 
 static const int PS2_HALF_PERIOD = 10;
+static const int PS2_FRAME_GAP = 10000;
 static const size_t MAX_PENDING_SCANCODES = 1024;
 static const int terminal_signals[] = {SIGINT, SIGQUIT, SIGTERM, SIGHUP};
 static struct sigaction saved_signal_actions[4];
@@ -296,6 +297,11 @@ static void update_ps2_pins()
         {
             return;
         }
+        if (clocks_left > 0)
+        {
+            --clocks_left;
+            return;
+        }
         current_scancode = scancode_queue.front();
         data_index = 0;
         clocks_left = PS2_HALF_PERIOD;
@@ -335,6 +341,7 @@ static void update_ps2_pins()
         scancode_queue.pop_front();
         sending_scancode = false;
         data_index = 0;
+        clocks_left = PS2_FRAME_GAP;
     }
 }
 
@@ -380,6 +387,12 @@ void terminal_ps2_set_active(bool active)
     if (active)
     {
         terminal_is_tty = isatty(STDIN_FILENO);
+#if defined(CONFIG_HAS_NVBOARD)
+        if (terminal_is_tty)
+        {
+            return;
+        }
+#endif
         if (terminal_is_tty && tcgetattr(STDIN_FILENO, &saved_termios) == 0)
         {
             struct termios raw = saved_termios;

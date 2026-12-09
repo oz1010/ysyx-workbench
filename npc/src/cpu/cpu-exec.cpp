@@ -203,14 +203,14 @@ void cpu_exec(uint64_t n)
             npc_ctx.state = NPC_RUNNING;
     }
 
-#if defined(CONFIG_HAS_PS2) && !defined(CONFIG_HAS_NVBOARD)
+#if defined(CONFIG_HAS_PS2)
     terminal_ps2_set_active(true);
 #endif
     uint64_t timer_start = get_time();
 
     execute(n);
 
-#if defined(CONFIG_HAS_PS2) && !defined(CONFIG_HAS_NVBOARD)
+#if defined(CONFIG_HAS_PS2)
     terminal_ps2_set_active(false);
 #endif
     uint64_t timer_end = get_time();

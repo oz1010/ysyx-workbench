@@ -4,11 +4,11 @@
 module iv_memsys #(
     parameter ADDR_WIDTH = 32,
     parameter DATA_WIDTH = 32,
-    parameter SRAM_LATENCY = 0,
-    parameter MROM_LATENCY = 1,
-    parameter FLASH_LATENCY = 4,
-    parameter PSRAM_LATENCY = 2,
-    parameter SDRAM_LATENCY = 4,
+    parameter SRAM_LATENCY = 0, // 0
+    parameter MROM_LATENCY = 0, // 1
+    parameter FLASH_LATENCY = 0, // 4
+    parameter PSRAM_LATENCY = 0, // 2
+    parameter SDRAM_LATENCY = 0, // 4
     parameter [ADDR_WIDTH-1:0] IMAGE_BASE = `CONFIG_IMG_LOAD
 ) (
     input  wire                     clock,

@@ -251,7 +251,7 @@ int exec_vsimu(Decode* s)
     {
         // 电路仿真
         IFDEF(CONFIG_HAS_NVBOARD, nvboard_update());
-#if defined(CONFIG_HAS_PS2) && !defined(CONFIG_HAS_NVBOARD)
+#if defined(CONFIG_HAS_PS2)
         terminal_ps2_update();
 #endif
 #if CONFIG_ISA_RISCV_SINGLE
@@ -314,7 +314,7 @@ void init_vsimu(int argc, char* argv[])
     // contextp->commandArgs(argc, argv);  // Pass arguments so Verilated code can see them
 
     top = std::make_shared<TOP_ROOT_CLASS>(contextp.get(), TOP_STR);
-#if defined(CONFIG_HAS_PS2) && !defined(CONFIG_HAS_NVBOARD)
+#if defined(CONFIG_HAS_PS2)
     terminal_ps2_init(&top->externalPins_ps2_clk, &top->externalPins_ps2_data);
 #endif
 
@@ -359,7 +359,7 @@ void init_vsimu(int argc, char* argv[])
 void exit_vsimu()
 {
     IFDEF(CONFIG_HAS_NVBOARD, nvboard_quit());
-#if defined(CONFIG_HAS_PS2) && !defined(CONFIG_HAS_NVBOARD)
+#if defined(CONFIG_HAS_PS2)
     terminal_ps2_shutdown();
 #endif
 
