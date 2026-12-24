@@ -207,6 +207,53 @@ module riscv32e_memsys #(
     end
 
     `elsif CONFIG_ISA_RISCV_PIPELINE_CHISEL // chisel版本
+    wire        cr_mem_req_valid;
+    wire        cr_mem_req_ready;
+    wire        cr_mem_rsp_valid;
+    wire        cr_mem_rsp_ready;
+    wire [DATA_WIDTH-1:0] cr_mem_rsp_data;
+    wire        cr_mem_rsp_error;
+
+    `ifdef IN_YOSYS_STA
+    assign cr_mem_req_valid   = io_mem_req_valid;
+    assign io_mem_req_ready   = cr_mem_req_ready;
+    assign io_mem_rsp_valid   = cr_mem_rsp_valid;
+    assign cr_mem_rsp_ready   = io_mem_rsp_ready;
+    assign io_mem_rsp_data    = cr_mem_rsp_data;
+    assign io_mem_rsp_error   = cr_mem_rsp_error;
+    `else
+    wire clint_sel = (io_mem_req_addr[31:16] == 16'h0200);
+    wire clint_rtc_reg = (io_mem_req_addr[7:0] == 8'h48) || (io_mem_req_addr[7:0] == 8'h4c) ||
+                         (io_mem_req_addr[7:0] == 8'h50) || (io_mem_req_addr[7:0] == 8'h54);
+    reg  clint_rsp_valid;
+    reg  [DATA_WIDTH-1:0] clint_rsp_data;
+
+    always @(posedge clock) begin
+        if (reset) begin
+            clint_rsp_valid <= 1'b0;
+            clint_rsp_data <= {DATA_WIDTH{1'b0}};
+        end else begin
+            if (clint_rsp_valid && io_mem_rsp_ready) begin
+                clint_rsp_valid <= 1'b0;
+            end
+            if (io_mem_req_valid && clint_sel && !clint_rsp_valid) begin
+                clint_rsp_valid <= 1'b1;
+                if (!io_mem_req_op[3] && clint_rtc_reg)
+                    clint_rsp_data <= dpi_rtc_read(io_mem_req_addr, 4);
+                else
+                    clint_rsp_data <= {DATA_WIDTH{1'b0}};
+            end
+        end
+    end
+
+    assign io_mem_req_ready   = clint_rsp_valid ? 1'b0 : (clint_sel ? 1'b1 : cr_mem_req_ready);
+    assign cr_mem_req_valid   = io_mem_req_valid && !clint_sel && !clint_rsp_valid;
+    assign io_mem_rsp_valid   = clint_rsp_valid ? 1'b1 : cr_mem_rsp_valid;
+    assign cr_mem_rsp_ready   = clint_rsp_valid ? 1'b0 : io_mem_rsp_ready;
+    assign io_mem_rsp_data    = clint_rsp_valid ? clint_rsp_data : cr_mem_rsp_data;
+    assign io_mem_rsp_error   = clint_rsp_valid ? 1'b0 : cr_mem_rsp_error;
+    `endif
+
     CacheRouter cache_router(
         .clock(clock),
         .reset(reset),
@@ -221,15 +268,15 @@ module riscv32e_memsys #(
         .io_if_rsp_data(io_if_rsp_data),
         .io_if_rsp_error(io_if_rsp_error),
         .io_if_rsp_cacheStat(io_if_rsp_cacheStat),
-        .io_mem_req_valid(io_mem_req_valid),
-        .io_mem_req_ready(io_mem_req_ready),
+        .io_mem_req_valid(cr_mem_req_valid),
+        .io_mem_req_ready(cr_mem_req_ready),
         .io_mem_req_addr(io_mem_req_addr),
         .io_mem_req_op(io_mem_req_op),
         .io_mem_req_wdata(io_mem_req_wdata),
-        .io_mem_rsp_valid(io_mem_rsp_valid),
-        .io_mem_rsp_ready(io_mem_rsp_ready),
-        .io_mem_rsp_data(io_mem_rsp_data),
-        .io_mem_rsp_error(io_mem_rsp_error),
+        .io_mem_rsp_valid(cr_mem_rsp_valid),
+        .io_mem_rsp_ready(cr_mem_rsp_ready),
+        .io_mem_rsp_data(cr_mem_rsp_data),
+        .io_mem_rsp_error(cr_mem_rsp_error),
         .io_mem_rsp_cacheStat(io_mem_rsp_cacheStat),
         .io_master_arvalid(io_master_arvalid),
         .io_master_arready(io_master_arready),

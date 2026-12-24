@@ -16,6 +16,15 @@
 #include "perf_monitor.h"
 #include "common/list.h"
 
+extern "C"
+{
+void exit_simu(int code);
+void invalid_inst(int thispc, int inst);
+int sext(int x, int len);
+int dpi_test_intf(int write, int addr, int len, int data);
+int dpi_check_dev_addr(int addr, int attr);
+}
+
 #define DPI_MTRACE(fmt, ...) MTRACE_ADD("DPI-" fmt, ##__VA_ARGS__)
 #if CONFIG_DTRACE
 #define DPI_DTRACE(name, fmt, ...)                           \

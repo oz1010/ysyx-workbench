@@ -34,7 +34,14 @@ YSYXSOC_VERILOG = $(YSYXSOC_HOME)/build/ysyxSoCFull.v
 VSRCS-y += ./vsrc/soc_defines.v
 VSRCS-y += ./vsrc/device/clint.v
 VSRCS-y += $(YSYXSOC_VERILOG)
+ifeq ($(CONFIG_ISA_RISCV_PIPELINE_CHISEL),y)
+VSRCS-y += ./vsrc/core/ysyx_23060295.v
+VSRCS-y += $(CHISEL_VERILOG_FILES-y)
+VSRCS-y += $(wildcard ./vsrc/core/common/*.v)
+INC_PATH += ./vsrc/core/common
+else
 VSRCS-y += $(CPU_VERILOG)
+endif
 VDIRS_CORE-y							+= ./vsrc/core/common
 VDIRS_CORE-y							+= ./vsrc/device
 VDIRS_CORE-$(CONFIG_ISA_RISCV_SINGLE)	+= ./vsrc/core/single

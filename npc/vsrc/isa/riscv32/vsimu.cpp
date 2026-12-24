@@ -38,6 +38,15 @@
 #include "top_define.h"
 #include "device/ps2.h"
 
+extern "C"
+{
+void exit_simu(int code);
+void invalid_inst(int thispc, int inst);
+int sext(int x, int len);
+int dpi_test_intf(int write, int addr, int len, int data);
+int dpi_check_dev_addr(int addr, int attr);
+}
+
 #if CONFIG_HAS_NVBOARD
 #include "nvboard.h"
 void nvboard_bind_all_pins(TOP_ROOT_CLASS* _simu);

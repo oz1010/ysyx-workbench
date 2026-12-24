@@ -1,4 +1,5 @@
 `ifndef IN_YOSYS_STA
+`ifndef YSYX_SOC
 // 异常行为触发
 import "DPI-C" function void exit_simu(input int code);
 import "DPI-C" function void invalid_inst(input int pc, input int inst);
@@ -22,6 +23,7 @@ import "DPI-C" function int get_reset_pc();
 // 辅助函数，让硬件和软件行为保持一致
 import "DPI-C" function int sext(input int x, input int len);
 import "DPI-C" function int dpi_check_dev_addr(input int addr, input int attr);
+`endif
 `endif
 
 `include "riscv32e_defines.v"
