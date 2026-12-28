@@ -51,6 +51,24 @@ module iv_top;
     wire                         io_mem_rsp_ready;
     wire [DATA_WIDTH-1:0]        io_mem_rsp_data;
     wire                         io_mem_rsp_error;
+    wire                         iv_if_req_valid;
+    wire                         iv_if_req_ready;
+    wire [ADDR_WIDTH-1:0]        iv_if_req_addr;
+    wire [3:0]                   iv_if_req_op;
+    wire [DATA_WIDTH-1:0]        iv_if_req_wdata;
+    wire                         iv_if_rsp_valid;
+    wire                         iv_if_rsp_ready;
+    wire [DATA_WIDTH-1:0]        iv_if_rsp_data;
+    wire                         iv_if_rsp_error;
+    wire                         iv_mem_req_valid;
+    wire                         iv_mem_req_ready;
+    wire [ADDR_WIDTH-1:0]        iv_mem_req_addr;
+    wire [3:0]                   iv_mem_req_op;
+    wire [DATA_WIDTH-1:0]        iv_mem_req_wdata;
+    wire                         iv_mem_rsp_valid;
+    wire                         iv_mem_rsp_ready;
+    wire [DATA_WIDTH-1:0]        iv_mem_rsp_data;
+    wire                         iv_mem_rsp_error;
     wire                         gpr_wen;
     wire [GPR_ADDR_WIDTH-1:0]    gpr_waddr;
     wire [DATA_WIDTH-1:0]        gpr_wdata;
@@ -167,9 +185,37 @@ module iv_top;
         .iv_trap_epc(trap_epc),
         .iv_trap_cause(trap_cause),
         .iv_trap_tval(trap_tval),
-        .iv_trap_status(trap_status)
+        .iv_trap_status(trap_status),
+        .iv_if_req_valid(iv_if_req_valid),
+        .iv_if_req_ready(iv_if_req_ready),
+        .iv_if_req_addr(iv_if_req_addr),
+        .iv_if_req_op(iv_if_req_op),
+        .iv_if_req_wdata(iv_if_req_wdata),
+        .iv_if_rsp_valid(iv_if_rsp_valid),
+        .iv_if_rsp_ready(iv_if_rsp_ready),
+        .iv_if_rsp_data(iv_if_rsp_data),
+        .iv_if_rsp_error(iv_if_rsp_error),
+        .iv_mem_req_valid(iv_mem_req_valid),
+        .iv_mem_req_ready(iv_mem_req_ready),
+        .iv_mem_req_addr(iv_mem_req_addr),
+        .iv_mem_req_op(iv_mem_req_op),
+        .iv_mem_req_wdata(iv_mem_req_wdata),
+        .iv_mem_rsp_valid(iv_mem_rsp_valid),
+        .iv_mem_rsp_ready(iv_mem_rsp_ready),
+        .iv_mem_rsp_data(iv_mem_rsp_data),
+        .iv_mem_rsp_error(iv_mem_rsp_error)
     );
 `else
+    assign iv_if_req_valid  = 1'b0;
+    assign iv_if_req_addr   = {ADDR_WIDTH{1'b0}};
+    assign iv_if_req_op     = 4'b0;
+    assign iv_if_req_wdata  = {DATA_WIDTH{1'b0}};
+    assign iv_if_rsp_ready  = 1'b0;
+    assign iv_mem_req_valid = 1'b0;
+    assign iv_mem_req_addr  = {ADDR_WIDTH{1'b0}};
+    assign iv_mem_req_op    = 4'b0;
+    assign iv_mem_req_wdata = {DATA_WIDTH{1'b0}};
+    assign iv_mem_rsp_ready = 1'b0;
 `ifdef CONFIG_ISA_RISCV_SINGLE
     riscv32e_core_sc #(
 `else
@@ -328,7 +374,25 @@ module iv_top;
         .io_master_rid(io_master_rid),
         .core_pc(core_pc[0]),
         .core_inst_pc(core_inst_pc[0]),
-        .core_inst_done(core_inst_done[0])
+        .core_inst_done(core_inst_done[0]),
+        .iv_if_req_valid(iv_if_req_valid),
+        .iv_if_req_ready(iv_if_req_ready),
+        .iv_if_req_addr(iv_if_req_addr),
+        .iv_if_req_op(iv_if_req_op),
+        .iv_if_req_wdata(iv_if_req_wdata),
+        .iv_if_rsp_valid(iv_if_rsp_valid),
+        .iv_if_rsp_ready(iv_if_rsp_ready),
+        .iv_if_rsp_data(iv_if_rsp_data),
+        .iv_if_rsp_error(iv_if_rsp_error),
+        .iv_mem_req_valid(iv_mem_req_valid),
+        .iv_mem_req_ready(iv_mem_req_ready),
+        .iv_mem_req_addr(iv_mem_req_addr),
+        .iv_mem_req_op(iv_mem_req_op),
+        .iv_mem_req_wdata(iv_mem_req_wdata),
+        .iv_mem_rsp_valid(iv_mem_rsp_valid),
+        .iv_mem_rsp_ready(iv_mem_rsp_ready),
+        .iv_mem_rsp_data(iv_mem_rsp_data),
+        .iv_mem_rsp_error(iv_mem_rsp_error)
     );
 
     // 驱动clk

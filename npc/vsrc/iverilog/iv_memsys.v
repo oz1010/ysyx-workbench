@@ -46,7 +46,26 @@ module iv_memsys #(
 
     input  wire [31:0]              core_pc,
     input  wire [31:0]              core_inst_pc,
-    input  wire                     core_inst_done
+    input  wire                     core_inst_done,
+
+    input  wire                     iv_if_req_valid,
+    output wire                     iv_if_req_ready,
+    input  wire [ADDR_WIDTH-1:0]    iv_if_req_addr,
+    input  wire [3:0]               iv_if_req_op,
+    input  wire [DATA_WIDTH-1:0]    iv_if_req_wdata,
+    output reg                      iv_if_rsp_valid,
+    input  wire                     iv_if_rsp_ready,
+    output reg  [DATA_WIDTH-1:0]    iv_if_rsp_data,
+    output reg                      iv_if_rsp_error,
+    input  wire                     iv_mem_req_valid,
+    output wire                     iv_mem_req_ready,
+    input  wire [ADDR_WIDTH-1:0]    iv_mem_req_addr,
+    input  wire [3:0]               iv_mem_req_op,
+    input  wire [DATA_WIDTH-1:0]    iv_mem_req_wdata,
+    output reg                      iv_mem_rsp_valid,
+    input  wire                     iv_mem_rsp_ready,
+    output reg  [DATA_WIDTH-1:0]    iv_mem_rsp_data,
+    output reg                      iv_mem_rsp_error
 );
 
     localparam [3:0] REGION_NONE  = 0;
@@ -839,6 +858,85 @@ module iv_memsys #(
                 end
                 default: write_state <= WRITE_IDLE;
             endcase
+        end
+    end
+
+    // 独立网表仿真存储直连：时钟沿采样请求并直接响应
+    function automatic [3:0] direct_write_strb;
+        input [3:0] op;
+        input [1:0] offset;
+        reg [3:0] base_mask;
+        begin
+            case (op[1:0])
+                2'b00:   base_mask = 4'h1;
+                2'b01:   base_mask = 4'h3;
+                default: base_mask = 4'hF;
+            endcase
+            direct_write_strb = base_mask << offset;
+        end
+    endfunction
+
+    assign iv_if_req_ready = !reset && !iv_if_rsp_valid;
+
+    always @(posedge clock) begin
+        if (reset) begin
+            iv_if_rsp_valid <= 1'b0;
+            iv_if_rsp_data  <= 0;
+            iv_if_rsp_error <= 1'b0;
+        end else begin
+            if (iv_if_rsp_valid && iv_if_rsp_ready)
+                iv_if_rsp_valid <= 1'b0;
+            if (iv_if_req_valid && iv_if_req_ready) begin
+                iv_if_rsp_valid <= 1'b1;
+                if (iv_if_req_op[3]) begin
+                    write_request({iv_if_req_addr[ADDR_WIDTH-1:2], 2'b00},
+                                  direct_write_strb(iv_if_req_op, iv_if_req_addr[1:0]),
+                                  iv_if_req_wdata << {iv_if_req_addr[1:0], 3'b000});
+                    iv_if_rsp_data  <= 0;
+                    iv_if_rsp_error <= write_response(iv_if_req_addr) != AXI_RESP_OKAY;
+                end else begin
+                    iv_if_rsp_data  <= read_aligned_word(iv_if_req_addr);
+                    iv_if_rsp_error <= read_response(iv_if_req_addr) != AXI_RESP_OKAY;
+`ifdef CONFIG_HAS_UART
+                    uart_read_commit(iv_if_req_addr);
+`endif
+`ifdef CONFIG_HAS_PS2
+                    ps2_read_commit(iv_if_req_addr);
+`endif
+                end
+            end
+        end
+    end
+
+    assign iv_mem_req_ready = !reset && !iv_mem_rsp_valid;
+
+    always @(posedge clock) begin
+        if (reset) begin
+            iv_mem_rsp_valid <= 1'b0;
+            iv_mem_rsp_data  <= 0;
+            iv_mem_rsp_error <= 1'b0;
+        end else begin
+            if (iv_mem_rsp_valid && iv_mem_rsp_ready)
+                iv_mem_rsp_valid <= 1'b0;
+            if (iv_mem_req_valid && iv_mem_req_ready) begin
+                iv_mem_rsp_valid <= 1'b1;
+                if (iv_mem_req_op[3]) begin
+                    write_request({iv_mem_req_addr[ADDR_WIDTH-1:2], 2'b00},
+                                  direct_write_strb(iv_mem_req_op, iv_mem_req_addr[1:0]),
+                                  iv_mem_req_wdata << {iv_mem_req_addr[1:0], 3'b000});
+                    iv_mem_rsp_data  <= 0;
+                    iv_mem_rsp_error <= write_response(iv_mem_req_addr) != AXI_RESP_OKAY;
+                end else begin
+                    iv_mem_rsp_data  <= read_aligned_word(iv_mem_req_addr);
+                    iv_mem_rsp_error <= read_response(iv_mem_req_addr) != AXI_RESP_OKAY;
+`ifdef CONFIG_HAS_UART
+                    uart_read_commit(iv_mem_req_addr);
+`endif
+`ifdef CONFIG_HAS_PS2
+                    ps2_read_commit(iv_mem_req_addr);
+`endif
+                end
+            end
         end
     end
 

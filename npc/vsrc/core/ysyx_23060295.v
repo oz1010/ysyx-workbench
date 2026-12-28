@@ -113,6 +113,27 @@ module ysyx_23060295 (
     output wire [31:0]  iv_trap_cause,
     output wire [31:0]  iv_trap_tval,
     output wire [31:0]  iv_trap_status
+`ifndef YSYX_SOC
+    ,
+    output wire         iv_if_req_valid,
+    input  wire         iv_if_req_ready,
+    output wire [ADDR_WIDTH-1:0] iv_if_req_addr,
+    output wire [`MEMOP_W-1:0]   iv_if_req_op,
+    output wire [DATA_WIDTH-1:0] iv_if_req_wdata,
+    input  wire         iv_if_rsp_valid,
+    output wire         iv_if_rsp_ready,
+    input  wire [DATA_WIDTH-1:0] iv_if_rsp_data,
+    input  wire         iv_if_rsp_error,
+    output wire         iv_mem_req_valid,
+    input  wire         iv_mem_req_ready,
+    output wire [ADDR_WIDTH-1:0] iv_mem_req_addr,
+    output wire [`MEMOP_W-1:0]   iv_mem_req_op,
+    output wire [DATA_WIDTH-1:0] iv_mem_req_wdata,
+    input  wire         iv_mem_rsp_valid,
+    output wire         iv_mem_rsp_ready,
+    input  wire [DATA_WIDTH-1:0] iv_mem_rsp_data,
+    input  wire         iv_mem_rsp_error
+`endif
 `endif
 );
 
@@ -255,6 +276,57 @@ module ysyx_23060295 (
         .inst_done(core_inst_done[0])
     );
 
+`ifdef NETLIST
+`ifndef YSYX_SOC
+`define YSYX_DIRECT_SIM
+`endif
+`endif
+
+`ifdef YSYX_DIRECT_SIM
+    // 独立网表仿真：旁路 riscv32e_memsys，直接引出 IF/MEM req/rsp
+    assign reset_pc = func_get_reset_pc();
+
+    assign iv_if_req_valid  = io_if_req_valid;
+    assign io_if_req_ready  = iv_if_req_ready;
+    assign iv_if_req_addr   = io_if_req_addr;
+    assign iv_if_req_op     = io_if_req_op;
+    assign iv_if_req_wdata  = io_if_req_wdata;
+    assign io_if_rsp_valid  = iv_if_rsp_valid;
+    assign iv_if_rsp_ready  = io_if_rsp_ready;
+    assign io_if_rsp_data   = iv_if_rsp_data;
+    assign io_if_rsp_error  = iv_if_rsp_error;
+
+    assign iv_mem_req_valid = io_mem_req_valid;
+    assign io_mem_req_ready = iv_mem_req_ready;
+    assign iv_mem_req_addr  = io_mem_req_addr;
+    assign iv_mem_req_op    = io_mem_req_op;
+    assign iv_mem_req_wdata = io_mem_req_wdata;
+    assign io_mem_rsp_valid = iv_mem_rsp_valid;
+    assign iv_mem_rsp_ready = io_mem_rsp_ready;
+    assign io_mem_rsp_data  = iv_mem_rsp_data;
+    assign io_mem_rsp_error = iv_mem_rsp_error;
+
+    // 直连模式下未使用的外部 AXI 输出设为常量
+    assign io_master_awvalid = 1'b0;
+    assign io_master_awaddr  = 32'b0;
+    assign io_master_awid    = 4'b0;
+    assign io_master_awlen   = 8'b0;
+    assign io_master_awsize  = 3'b0;
+    assign io_master_awburst = 2'b0;
+    assign io_master_wvalid  = 1'b0;
+    assign io_master_wdata   = 32'b0;
+    assign io_master_wstrb   = 4'b0;
+    assign io_master_wlast   = 1'b0;
+    assign io_master_bready  = 1'b0;
+    assign io_master_arvalid = 1'b0;
+    assign io_master_araddr  = 32'b0;
+    assign io_master_arid    = 4'b0;
+    assign io_master_arlen   = 8'b0;
+    assign io_master_arsize  = 3'b0;
+    assign io_master_arburst = 2'b0;
+    assign io_master_rready  = 1'b0;
+`undef YSYX_DIRECT_SIM
+`else
     riscv32e_memsys #(
         .INST_WIDTH(`RISCV_INST_WIDTH)
     ) ysyx_23060295_memsys0(
@@ -326,6 +398,7 @@ module ysyx_23060295 (
 
         .done()
     );
+`endif
 
 `ifdef NETLIST
     assign iv_core_pc = core_pc[0];
