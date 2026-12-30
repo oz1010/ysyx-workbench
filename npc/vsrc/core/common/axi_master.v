@@ -389,6 +389,11 @@ module axi_master_reader #(
         s_read_len = 0;
     end
 
+    // 未对齐多包需要单独拼接
+    wire s_multi_unaligned_read = s_read_shift_val!=0 && arlen==8'h1;
+    reg [DATA_WIDTH-1:0] s_multi_read_data_low;
+    wire [2*DATA_WIDTH-1:0] s_multi_read_data = {rdata, s_multi_unaligned_read ? s_multi_read_data_low : rdata};
+
     `ifdef IN_YOSYS_STA
     always @(posedge clock) begin
         s_read_data <= s_multi_read_data[s_read_shift_val*8 +: DATA_WIDTH];
@@ -403,10 +408,6 @@ module axi_master_reader #(
     end
     `endif
 
-    // 未对齐多包需要单独拼接
-    wire s_multi_unaligned_read = s_read_shift_val!=0 && arlen==8'h1;
-    reg [DATA_WIDTH-1:0] s_multi_read_data_low;
-    wire [2*DATA_WIDTH-1:0] s_multi_read_data = {rdata, s_multi_unaligned_read ? s_multi_read_data_low : rdata};
     always @(posedge clock) begin
         if (reset || !enable) begin
             s_multi_read_data_low <= 0;
